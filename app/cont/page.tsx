@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
+import { OrdersList } from "@/components/account/OrdersList";
 
 export const metadata: Metadata = {
-  title: "Contul meu",
-  description: "Zonă de client pentru administrarea comenzilor și listelor salvate.",
-  robots: {
-    index: false,
-    follow: false,
-  },
+  title: "Comenzile mele",
+  description: "Istoricul comenzilor plasate de pe acest dispozitiv, gata de comandat din nou.",
+  robots: { index: false, follow: false },
 };
 
 export default function ContPage() {
   return (
-    <section className="space-y-6">
-      <h1 className="text-3xl">Contul meu</h1>
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="surface rounded-2xl p-5"><p className="font-medium">Comenzi</p><p className="mt-2 text-sm text-fg/70">Istoric și reordonare în 1 click.</p></div>
-        <div className="surface rounded-2xl p-5"><p className="font-medium">Liste</p><p className="mt-2 text-sm text-fg/70">Tăvile salvate pe aplicații și cabinete.</p></div>
-        <div className="surface rounded-2xl p-5"><p className="font-medium">Adrese</p><p className="mt-2 text-sm text-fg/70">Date de livrare și facturare.</p></div>
-      </div>
-    </section>
+    <div>
+      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Comenzile mele</h1>
+      <p className="mt-2 max-w-2xl text-muted-foreground">
+        Comenzile plasate de pe acest dispozitiv. Le poți repune în coș cu un singur click, pentru reaprovizionarea cabinetului.
+      </p>
+      <OrdersList />
+    </div>
   );
 }
-

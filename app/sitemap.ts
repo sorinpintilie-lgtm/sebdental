@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { articles } from "@/data/articles";
-import { brands } from "@/data/brands";
+import { getBrands, getCategories } from "@/lib/catalog";
 import { products } from "@/data/products";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -71,7 +71,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const brandRoutes: MetadataRoute.Sitemap = brands.map((brand) => ({
+  const brandRoutes: MetadataRoute.Sitemap = getBrands().map((brand) => ({
     url: absoluteUrl(`/branduri/${brand.slug}`),
     lastModified: now,
     changeFrequency: "weekly",
@@ -85,6 +85,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...productRoutes, ...brandRoutes, ...articleRoutes];
+  const categoryRoutes: MetadataRoute.Sitemap = getCategories().map((c) => ({
+    url: absoluteUrl(`/produse?categorie=${c.slug}`),
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
+  const extraRoutes: MetadataRoute.Sitemap = ["/comanda-rapida", "/politica-cookies"].map((path) => ({
+    url: absoluteUrl(path),
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.4,
+  }));
+
+  return [...staticRoutes, ...extraRoutes, ...categoryRoutes, ...productRoutes, ...brandRoutes, ...articleRoutes];
 }
 

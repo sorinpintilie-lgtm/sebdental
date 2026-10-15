@@ -1,5 +1,5 @@
 export const SITE_NAME = "SebDental";
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sebdental.ro";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://sebdentalstore.ro").replace(/\/$/, "");
 
 export const DEFAULT_TITLE = "Freze dentare profesionale pentru cabinet și laborator";
 export const DEFAULT_DESCRIPTION =

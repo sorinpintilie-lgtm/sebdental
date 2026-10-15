@@ -1,24 +1,36 @@
-"use client";
-
 import Link from "next/link";
+import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 import { articles } from "@/data/articles";
 import { CatalogSection } from "@/components/CatalogSection";
 
+export const metadata: Metadata = {
+  title: "Ghiduri și cataloage",
+  description: "Ghiduri practice despre codurile ISO, granulație și compatibilitatea FG/RA/HP, plus cataloagele PDF ale producătorilor.",
+  alternates: { canonical: "/ghiduri" },
+};
+
 export default function GhiduriPage() {
   return (
-    <section className="space-y-6">
-      <h1 className="text-3xl">Ghiduri</h1>
-      <div className="grid gap-4 md:grid-cols-3">
-        {articles.map((a) => (
-          <Link key={a.id} href={`/ghiduri/${a.slug}`} className="surface rounded-2xl p-6">
-            <p className="font-medium">{a.title}</p>
-            <p className="mt-2 text-sm text-fg/70">{a.excerpt}</p>
-          </Link>
-        ))}
-      </div>
-
+    <div className="space-y-16">
+      <section>
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Ghiduri și cataloage</h1>
+        <p className="mt-2 max-w-xl text-muted-foreground">Răspunsuri scurte la întrebările care apar cel mai des la comanda de freze.</p>
+        <ul className="mt-10 divide-y divide-line border-y border-line">
+          {articles.map((a) => (
+            <li key={a.id}>
+              <Link href={`/ghiduri/${a.slug}`} className="group grid gap-1 py-6 md:grid-cols-[1fr_auto] md:items-center md:gap-8">
+                <span>
+                  <span className="block text-lg font-medium group-hover:text-primary">{a.title}</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">{a.excerpt}</span>
+                </span>
+                <ArrowRight className="hidden size-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary md:block" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <CatalogSection />
-    </section>
+    </div>
   );
 }
-

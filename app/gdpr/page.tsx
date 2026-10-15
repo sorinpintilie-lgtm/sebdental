@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function GdprPage() {
   return (
-    <section className="max-w-3xl space-y-3 text-sm">
-      <h1 className="text-3xl">Politica de confidențialitate</h1>
+    <article className="prose-doc">
+      <h1>Politica de confidențialitate</h1>
       <h2>Operatorul de date</h2>
       <p>Operatorul datelor personale colectate prin intermediul acestui site este:</p>
       <p>SEBDENTAL STORE S.R.L.<br />
@@ -36,8 +36,7 @@ export default function GdprPage() {
         <li>conținutul mesajelor transmise;</li>
         <li>date tehnice, precum adresa IP, tipul browserului, dispozitivul folosit și informații generate de server.</li>
       </ul>
-      <p>Dacă site-ul integrează plată online cu cardul, datele de plată sunt procesate de furnizorul autorizat al serviciului de plată. SEBDENTAL STORE S.R.L. nu stochează datele cardului bancar.</p>
-      <p>TODO – procesatorul de plată online va fi completat ulterior, dacă va fi cazul.</p>
+      <p>Plățile online cu cardul sunt procesate de NETOPIA Payments, procesator autorizat de plăți. Datele cardului se introduc direct pe pagina securizată NETOPIA; SEBDENTAL STORE S.R.L. nu are acces la ele și nu le stochează.</p>
       <h2>Scopul prelucrării datelor</h2>
       <p>Datele personale sunt folosite pentru:</p>
       <ul>
@@ -72,7 +71,7 @@ export default function GdprPage() {
         <li>contabilitate, consultanță juridică sau fiscală;</li>
         <li>autorități publice, atunci când există o obligație legală.</li>
       </ul>
-      <p>TODO – furnizorii specifici, precum curierul, procesatorul de plată, platforma de facturare sau serviciile de email, vor fi completați ulterior.</p>
+      <p>Furnizorii folosiți în prezent: NETOPIA Payments (procesarea plăților cu cardul, primește datele de facturare și livrare ale comenzii), Netlify (găzduirea site-ului) și firma de curierat care livrează comanda (primește numele, telefonul și adresa de livrare).</p>
       <h2>Durata păstrării datelor</h2>
       <p>Datele sunt păstrate atât timp cât este necesar pentru scopurile pentru care au fost colectate.</p>
       <p>Datele aferente comenzilor și documentelor fiscale pot fi păstrate conform termenelor legale aplicabile.</p>
@@ -93,7 +92,7 @@ export default function GdprPage() {
       <p>SEBDENTAL STORE S.R.L. aplică măsuri tehnice și organizatorice rezonabile pentru protejarea datelor personale împotriva accesului neautorizat, pierderii, modificării sau divulgării neautorizate.</p>
       <h2>Modificări ale politicii</h2>
       <p>Această politică poate fi actualizată periodic, în funcție de modificările site-ului, serviciilor oferite sau legislației aplicabile.</p>
-    </section>
+    </article>
   );
 }
 

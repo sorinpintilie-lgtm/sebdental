@@ -1,7 +1,9 @@
-import { Product } from "@/lib/types";
+import type { Product } from "@/lib/types";
 import generatedProducts from "@/data/store-products.generated.json";
 
-export const products: Product[] = generatedProducts as Product[];
+// The generated JSON is validated by scripts/normalize_products against the Product contract.
+export const products: Product[] = generatedProducts as unknown as Product[];
 
-export const getProductBySlug = (slug: string) => products.find((p) => p.slug === slug);
+const bySlug = new Map(products.map((p) => [p.slug, p]));
 
+export const getProductBySlug = (slug: string) => bySlug.get(slug);

@@ -2,9 +2,47 @@ import { Article } from "@/lib/types";
 
 export const articles: Article[] = [
   {
+    id: "a0",
+    slug: "cum-citesti-codul-iso-al-unei-freze",
+    title: "Cum citești codul ISO al unei freze",
+    excerpt: "Cele cinci grupe ale codului ISO 6360 îți spun materialul, tija, forma, granulația și diametrul.",
+    sections: [
+      {
+        heading: "Structura codului",
+        bullets: [
+          "Exemplu: 806 314 001 524 012. Fiecare grupă de trei cifre descrie o caracteristică.",
+          "Grupa 1 (806): materialul părții active, de exemplu 806 diamant, 500 carbură de tungsten.",
+          "Grupa 2 (314): tija și lungimea totală, 314 turbină FG, 204 contraunghi RA, 104 piesă dreaptă HP.",
+          "Grupa 3 (001): forma, de exemplu 001 sferă, 010 con invers, 249 flacără.",
+          "Grupa 4 (524): granulația sau tipul danturii; la diamante 524 înseamnă granulație medie (inel albastru sau fără inel).",
+          "Grupa 5 (012): diametrul maxim al părții active în zecimi de milimetru, 012 = 1,2 mm.",
+        ],
+      },
+      {
+        heading: "Granulația diamantelor după culoarea inelului",
+        bullets: [
+          "Alb (494): ultrafină, pentru lustruire.",
+          "Galben (504): extrafină, pentru finisare finală.",
+          "Roșu (514): fină, pentru finisare.",
+          "Albastru sau fără inel (524): medie, granulația standard de preparare.",
+          "Verde (534): grosieră, îndepărtare rapidă de material.",
+          "Negru (544): super grosieră, degroșare.",
+        ],
+      },
+      {
+        heading: "Cum cauți în catalog",
+        bullets: [
+          "Poți scrie codul complet, cu sau fără spații: 806314001524012 găsește același produs.",
+          "Codurile parțiale funcționează: 806 314 001 afișează toate diametrele și granulațiile acelei forme.",
+          "Pentru liste lungi folosește Comanda rapidă: lipești codurile cu cantitățile și le adaugi în coș.",
+        ],
+      },
+    ],
+  },
+  {
     id: "a1",
     slug: "granulatie-fine-medium-coarse-alegerea-rapida",
-    title: "Granulație: Fine vs Medium vs Coarse — alegerea rapidă",
+    title: "Granulație fină, medie sau grosieră: cum alegi rapid",
     excerpt: "Un reper simplu pentru etapizare fără ezitare în cabinet.",
     sections: [
       {

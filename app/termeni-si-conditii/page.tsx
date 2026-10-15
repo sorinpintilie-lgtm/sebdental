@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHIPPING } from "@/lib/shop";
 
 export const metadata: Metadata = {
   title: "Termeni și condiții",
@@ -10,8 +11,8 @@ export const metadata: Metadata = {
 
 export default function TermeniPage() {
   return (
-    <section className="max-w-3xl space-y-3 text-sm">
-      <h1 className="text-3xl">Termeni și condiții</h1>
+    <article className="prose-doc">
+      <h1>Termeni și condiții</h1>
       <h2>Informații despre comerciant</h2>
       <p>Acest site este administrat de:</p>
       <p>SEBDENTAL STORE S.R.L.<br />
@@ -35,32 +36,23 @@ export default function TermeniPage() {
       <p>Comanda devine fermă după confirmarea acesteia de către comerciant, prin email, telefon sau alt mijloc de comunicare disponibil.</p>
       <p>Ne rezervăm dreptul de a refuza sau anula o comandă în cazul în care produsul nu este disponibil, datele furnizate sunt incomplete sau incorecte, există suspiciuni de utilizare abuzivă a site-ului sau apar erori evidente de preț ori de stoc.</p>
       <h2>Plată</h2>
-      <p>Plata produselor se va realiza prin metodele disponibile pe site la momentul plasării comenzii.</p>
-      <p>TODO – metodele de plată vor fi completate ulterior.</p>
-      <p>Exemple posibile:</p>
-      <ul>
-        <li>plată online cu cardul;</li>
-        <li>ramburs la curier;</li>
-        <li>transfer bancar;</li>
-        <li>alte metode disponibile la finalizarea comenzii.</li>
-      </ul>
-      <p>Dacă site-ul va integra plată online cu cardul, datele de plată vor fi procesate printr-un furnizor autorizat de servicii de plată. SEBDENTAL STORE S.R.L. nu stochează datele cardului bancar ale clienților.</p>
+      <p>Plata comenzilor plasate pe site se face online, cu cardul bancar (Visa, Mastercard), prin procesatorul autorizat NETOPIA Payments. Datele cardului se introduc exclusiv pe pagina securizată NETOPIA; SEBDENTAL STORE S.R.L. nu are acces la ele și nu le stochează.</p>
+      <p>Pentru produsele cu mențiunea „Preț la cerere” se emite o ofertă separată, iar modalitatea de plată se stabilește la confirmarea ofertei.</p>
       <h2>Livrare</h2>
-      <p>Livrarea produselor se va realiza prin curier sau prin alte metode comunicate clientului înainte de finalizarea comenzii.</p>
-      <p>TODO – curierul, costul livrării, aria de livrare și termenul estimativ de livrare vor fi completate ulterior.</p>
+      <p>Livrarea se face prin curier, la adresa indicată de client, pe teritoriul României.</p>
+      <p>Costul livrării este de {SHIPPING.feeLei} lei. Comenzile cu valoarea produselor de minimum {SHIPPING.freeFromLei} lei beneficiază de livrare gratuită. Costul livrării este afișat în coș și în pagina de finalizare a comenzii, înainte de plată.</p>
       <p>Clientul are obligația de a furniza date corecte și complete pentru facturare și livrare.</p>
       <h2>Retur și drept de retragere</h2>
       <p>Consumatorii beneficiază de dreptul de retragere din contractele încheiate la distanță, în condițiile legislației aplicabile.</p>
       <p>Termenul general de retragere este de 14 zile calendaristice de la primirea produselor, fără obligația de a justifica decizia de retragere.</p>
       <p>Pentru exercitarea dreptului de retragere, clientul trebuie să transmită o notificare scrisă folosind datele de contact disponibile pe site.</p>
       <p>Pot exista excepții de la dreptul de retragere, conform legislației, inclusiv pentru produse sigilate care nu pot fi returnate din motive de protecție a sănătății sau igienă, dacă acestea au fost desigilate după livrare.</p>
-      <p>TODO – adresa exactă pentru retur și procedura completă de retur vor fi completate ulterior.</p>
+      <p>Procedura completă de retur și adresa de retur sunt descrise în <a href="/politica-de-retur">Politica de retur</a>.</p>
       <h2>Garanții și conformitate</h2>
       <p>Produsele comercializate beneficiază de garanțiile legale aplicabile, în funcție de tipul produsului și calitatea clientului.</p>
       <p>În cazul în care un produs prezintă neconformități, clientul trebuie să ne contacteze folosind datele disponibile pe site, împreună cu detalii despre comandă și produsul reclamat.</p>
       <h2>Produse destinate domeniului dentar</h2>
       <p>Produsele afișate pe site sunt destinate domeniului dentar.</p>
-      <p>TODO – va fi completat ulterior dacă produsele sunt destinate exclusiv profesioniștilor, cabinetelor, clinicilor și laboratoarelor dentare.</p>
       <h2>Răspundere</h2>
       <p>SEBDENTAL STORE S.R.L. depune eforturi pentru ca informațiile afișate pe site să fie corecte și actualizate. Cu toate acestea, pot apărea erori tehnice, erori de afișare sau actualizări întârziate ale informațiilor.</p>
       <p>Utilizarea site-ului se face pe propria răspundere a utilizatorului, în limitele prevăzute de lege.</p>
@@ -71,7 +63,7 @@ export default function TermeniPage() {
       <p>Eventualele neînțelegeri vor fi soluționate pe cale amiabilă. În cazul în care acest lucru nu este posibil, se vor aplica prevederile legislației române în vigoare.</p>
       <p>Consumatorii pot apela și la mecanismele de soluționare alternativă a litigiilor puse la dispoziție de autoritățile competente.</p>
       <p>Utilizarea site-ului presupune acceptarea acestor termeni și condiții.</p>
-    </section>
+    </article>
   );
 }
 

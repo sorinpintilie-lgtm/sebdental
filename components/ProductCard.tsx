@@ -1,79 +1,109 @@
-"use client";
-
 import Link from "next/link";
-import Image from "next/image";
-import { Heart, GitCompareArrows } from "lucide-react";
-import { Product } from "@/lib/types";
-import { Badge } from "@/components/ui/badge";
+import { ChevronRight } from "lucide-react";
+import type { Product } from "@/lib/types";
+import { toSnapshot } from "@/lib/checkout";
+import { familyTitle, getFamily, isKnown, toListingItem, type ListingItem } from "@/lib/catalog";
+import { ProductImage } from "@/components/product/ProductImage";
+import { Price } from "@/components/product/Price";
+import { AddToCartIcon, CompareToggle, FavoriteButton } from "@/components/product/ProductActions";
 import { Button } from "@/components/ui/button";
-import { useCartStore } from "@/stores/useCartStore";
-import { useWishlistStore } from "@/stores/useWishlistStore";
-import { useCompareStore } from "@/stores/useCompareStore";
+import { formatLei } from "@/lib/shop";
 
-export function ProductCard({ product }: { product: Product }) {
-  const add = useCartStore((s) => s.add);
-  const wishlistIds = useWishlistStore((s) => s.ids);
-  const compareIds = useCompareStore((s) => s.ids);
-  const toggleWishlist = useWishlistStore((s) => s.toggle);
-  const toggleCompare = useCompareStore((s) => s.toggle);
-  const inWishlist = wishlistIds.includes(product.id);
-  const inCompare = compareIds.includes(product.id);
+/** Shared leading code groups of a family, e.g. "806 314 001 ..." */
+function familyCode(skus: string[]): string {
+  const split = skus.map((s) => s.trim().split(/\s+/));
+  const first = split[0];
+  let n = 0;
+  while (n < first.length && split.every((g) => g[n] === first[n])) n++;
+  if (n === first.length) return skus[0];
+  return n === 0 ? skus[0] : `${first.slice(0, n).join(" ")} …`;
+}
+
+export function ProductCard({ product, item, priority }: { product: Product; item?: ListingItem; priority?: boolean }) {
+  const info = item ?? toListingItem(product);
+  const isFamily = info.familySize > 1;
+  const snap = toSnapshot(product);
+  const href = `/produs/${product.slug}`;
+  const title = familyTitle(product);
+
+  const code = isFamily && info.matching > 1 ? familyCode(getFamily(product).map((p) => p.sku)) : product.sku;
+
+  const chips = isFamily
+    ? [info.shanks.join(" / "), `${info.familySize} variante`].filter(Boolean)
+    : ([
+        product.shank,
+        isKnown(product.grit) ? product.grit : null,
+        product.diameterMm != null ? `Ø ${String(product.diameterMm).replace(".", ",")}` : null,
+      ].filter(Boolean) as string[]);
+
+  const priceRange = isFamily && info.minPrice != null && info.maxPrice != null && info.minPrice !== info.maxPrice;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-fg/10 bg-surface shadow-soft transition hover:-translate-y-1">
-      <Link href={`/produs/${product.slug}`} className="relative block">
-        <div className="relative h-36 w-full overflow-hidden bg-white sm:h-52">
-          <Image
-            src={product.image}
-            alt={product.name}
-            width={600}
-            height={420}
-            className="relative z-10 h-full w-full object-contain p-2"
-          />
-        </div>
-        <div className="absolute left-3 top-3 z-20 flex items-center gap-2">
-          <Badge className="bg-white/95 text-fg">{product.shank}</Badge>
-          <Badge className="bg-white/95 text-fg">{product.grit}</Badge>
-        </div>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface transition-[border-color,box-shadow] duration-200 hover:border-fg/20 hover:shadow-[var(--shadow-card)]">
+      <Link href={href} className="block" tabIndex={-1} aria-hidden>
+        <ProductImage
+          src={product.image}
+          alt=""
+          priority={priority}
+          sizes="(min-width: 1280px) 280px, (min-width: 768px) 30vw, 50vw"
+          className="aspect-[4/3] border-b border-line"
+        />
       </Link>
-      <div className="flex h-full flex-col p-3 sm:p-5">
-        <Link href={`/produs/${product.slug}`} className="block">
-          <h3 className="line-clamp-2 text-sm font-semibold sm:text-base">{product.name}</h3>
+      <div className="absolute right-2 top-2 z-10">
+        <FavoriteButton product={snap} />
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 p-3.5 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+          <span>{isKnown(product.brand) ? product.brand : product.category}</span>
+          <span className="code text-[11px]">{code}</span>
+        </div>
+        <Link href={href} className="text-[15px] font-medium leading-snug after:absolute after:inset-0 hover:text-primary">
+          <span className="line-clamp-2">{title}</span>
         </Link>
-        <p className="mt-1 text-xs text-fg/65 sm:text-sm">{product.brand} • Ø {product.diameterMm} mm</p>
-        <p className="mt-2 mono text-xs text-fg/60">Cod: {product.sku}</p>
-        {inCompare && (
-          <p className="mt-2 inline-flex w-fit items-center rounded-full border border-primary/40 bg-primary/15 px-2 py-0.5 text-xs text-fg">
-            În comparație
-          </p>
+        {chips.length > 0 && (
+          <ul className="flex flex-wrap gap-1">
+            {chips.map((c, i) => (
+              <li
+                key={c}
+                className={
+                  isFamily && i === chips.length - 1
+                    ? "rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-ink"
+                    : "rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                }
+              >
+                {c}
+              </li>
+            ))}
+          </ul>
         )}
-        <p className="mt-3 text-base font-semibold sm:text-xl">{product.priceLei} lei</p>
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-3 sm:pt-4">
-        <Button size="sm" className="w-full bg-fg px-2 text-xs text-bg hover:bg-fg/90 sm:text-sm" onClick={() => add(product.id)}>Adaugă</Button>
-        <Link href={`/produs/${product.slug}`} className="w-full"><Button size="sm" variant="outline" className="w-full px-2 text-xs sm:text-sm">Detalii</Button></Link>
-        <Button
-          size="icon"
-          variant="outline"
-          className={`h-8 w-full rounded-xl ${inWishlist ? "border-primary/60 bg-primary/10" : "border-fg/20"}`}
-          onClick={() => toggleWishlist(product.id)}
-          aria-label="Favorite"
-        >
-          <Heart className={`h-4 w-4 ${inWishlist ? "fill-primary text-primary" : "text-fg/70"}`} />
-          <span className="sr-only">Favorite</span>
-        </Button>
-        <Button
-          size="icon"
-          variant="outline"
-          className={`h-8 w-full rounded-xl transition ${inCompare ? "border-primary bg-primary/20 ring-1 ring-primary/30" : "border-fg/20"}`}
-          onClick={() => toggleCompare(product.id)}
-          aria-label="Compară"
-        >
-          <GitCompareArrows className={`h-4 w-4 ${inCompare ? "text-primary" : "text-fg/70"}`} />
-          <span className="sr-only">Compară</span>
-        </Button>
+        <div className="relative z-10 mt-auto flex items-end justify-between gap-2 pt-2">
+          <div className="flex min-w-0 flex-col gap-1">
+            {priceRange ? (
+              <span className="text-lg font-semibold tabular-nums tracking-tight">
+                <span className="text-sm font-normal text-muted-foreground">de la </span>
+                {formatLei(info.minPrice!)}
+              </span>
+            ) : (
+              <Price value={isFamily ? info.minPrice : product.priceLei} />
+            )}
+            {!isFamily && (
+              <span className="hidden sm:block">
+                <CompareToggle product={snap} />
+              </span>
+            )}
+          </div>
+          {isFamily ? (
+            <Button asChild size="sm" variant="soft" className="h-10 shrink-0 px-3 sm:h-9">
+              <Link href={href}>
+                Alege <ChevronRight className="-mr-1" />
+              </Link>
+            </Button>
+          ) : (
+            <AddToCartIcon product={snap} />
+          )}
         </div>
       </div>
     </article>
   );
 }
-

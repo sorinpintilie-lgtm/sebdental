@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function ReturPage() {
   return (
-    <section className="max-w-3xl space-y-3 text-sm">
-      <h1 className="text-3xl">Politica de retur</h1>
+    <article className="prose-doc">
+      <h1>Politica de retur</h1>
       <h2>Dreptul de retragere</h2>
       <p>Consumatorii au dreptul de a se retrage dintr-un contract încheiat la distanță, fără a preciza motivul, în termen de 14 zile calendaristice de la data la care intră în posesia fizică a produselor.</p>
       <p>Pentru exercitarea dreptului de retragere, clientul trebuie să transmită o notificare scrisă către:</p>
@@ -33,10 +33,9 @@ export default function ReturPage() {
       </ul>
       <h2>Costuri de retur</h2>
       <p>Costul transportului pentru retur este suportat de client, cu excepția cazului în care produsul livrat este greșit, deteriorat sau neconform din culpa comerciantului.</p>
-      <p>TODO – costurile exacte, curierul și procedura de retur vor fi completate ulterior.</p>
+      <p>Pentru a iniția un retur, trimite-ne notificarea de retragere pe email sau anunță-ne telefonic. Îți confirmăm primirea solicitării și pașii de urmat, iar produsele se expediază prin curier în termen de 14 zile de la notificare.</p>
       <h2>Adresa de retur</h2>
-      <p>TODO – adresa exactă pentru retur va fi completată ulterior.</p>
-      <p>Dacă adresa de retur va fi aceeași cu sediul social, aceasta va fi:</p>
+      <p>Dacă nu îți comunicăm o altă adresă la înregistrarea returului, produsele se returnează la sediul social:</p>
       <p>SEBDENTAL STORE S.R.L.<br />
       Str. Liviu Rebreanu, nr. 51, camera 1, Sat Dumbrăvița, Com. Dumbrăvița, Jud. Timiș, România</p>
       <h2>Rambursarea sumelor</h2>
@@ -45,7 +44,7 @@ export default function ReturPage() {
       <h2>Produse neconforme sau deteriorate</h2>
       <p>Dacă produsul primit este deteriorat, greșit sau neconform, clientul trebuie să ne contacteze cât mai curând posibil, transmițând detalii despre comandă, produs și, dacă este cazul, fotografii relevante.</p>
       <p>Solicitările vor fi analizate individual, iar soluția va fi comunicată clientului în funcție de situația constatată.</p>
-    </section>
+    </article>
   );
 }
 

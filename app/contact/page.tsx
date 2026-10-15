@@ -1,65 +1,56 @@
 import type { Metadata } from "next";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { ContactForm } from "@/components/ContactForm";
+import { COMPANY } from "@/lib/shop";
 
 export const metadata: Metadata = {
-  title: "Contact SebDental",
-  description: "Contactează echipa SebDental pentru selecție de freze dentare, suport tehnic, oferte și informații despre livrare.",
-  alternates: {
-    canonical: "/contact",
-  },
+  title: "Contact",
+  description: `Contactează ${COMPANY.brand} pentru oferte, comenzi și informații despre instrumentarul dentar. Telefon ${COMPANY.phone}.`,
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {
+  const rows = [
+    { icon: Phone, label: "Telefon", value: COMPANY.phone, href: COMPANY.phoneHref },
+    { icon: Mail, label: "Email", value: COMPANY.email, href: `mailto:${COMPANY.email}` },
+    { icon: Clock, label: "Program", value: COMPANY.hours },
+    { icon: MapPin, label: "Sediu", value: COMPANY.address },
+  ];
+
   return (
-    <section className="space-y-8">
-      <header className="max-w-3xl">
-        <h1 className="text-3xl">Contact FrezeDentare Pro</h1>
-        <p className="mt-2 text-fg/70">Echipa noastră te ajută cu selecția produselor, comenzi și livrare.</p>
-      </header>
+    <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+      <section>
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Contact</h1>
+        <p className="mt-3 max-w-md leading-relaxed text-muted-foreground">
+          Te ajutăm să găsești codul potrivit, îți facem ofertă pentru produsele cu preț la cerere și urmărim comanda până la livrare.
+        </p>
+        <ul className="mt-8 divide-y divide-line border-y border-line">
+          {rows.map(({ icon: Icon, label, value, href }) => (
+            <li key={label} className="flex gap-4 py-4">
+              <Icon className="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.75} />
+              <div>
+                <p className="text-sm text-muted-foreground">{label}</p>
+                {href ? (
+                  <a href={href} className="font-medium hover:text-primary">
+                    {value}
+                  </a>
+                ) : (
+                  <p className="font-medium">{value}</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+          {COMPANY.legalName}, CUI {COMPANY.cui}, Nr. Reg. Com. {COMPANY.regCom}
+        </p>
+      </section>
 
-      <div className="grid gap-4 lg:grid-cols-12">
-        <article className="surface rounded-2xl p-6 lg:col-span-4">
-          <h2 className="text-xl">Vânzări</h2>
-          <p className="mt-3 text-sm">Telefon: +40 721 000 000</p>
-          <p className="text-sm">Email: vanzari@frezedentare.ro</p>
-          <p className="mt-3 text-sm text-fg/70">Asistență pentru selecție produse și oferte personalizate.</p>
-        </article>
-
-        <article className="surface rounded-2xl p-6 lg:col-span-4">
-          <h2 className="text-xl">Suport tehnic</h2>
-          <p className="mt-3 text-sm">Telefon: +40 721 000 010</p>
-          <p className="text-sm">Email: suport@frezedentare.ro</p>
-          <p className="mt-3 text-sm text-fg/70">Întrebări despre compatibilitate FG/RA/HP, ISO și aplicații clinice.</p>
-        </article>
-
-        <article className="surface rounded-2xl p-6 lg:col-span-4">
-          <h2 className="text-xl">Livrare & logistică</h2>
-          <p className="mt-3 text-sm">Telefon: +40 721 000 020</p>
-          <p className="text-sm">Email: logistica@frezedentare.ro</p>
-          <p className="mt-3 text-sm text-fg/70">Status comenzi, termene de livrare și retururi comerciale.</p>
-        </article>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-12">
-        <article className="surface rounded-2xl p-6 lg:col-span-7">
-          <h2 className="text-xl">Trimite un mesaj</h2>
-          <form className="mt-4 grid gap-3 sm:grid-cols-2">
-            <input className="rounded-xl border border-fg/15 px-3 py-2" placeholder="Nume și prenume" />
-            <input className="rounded-xl border border-fg/15 px-3 py-2" placeholder="Telefon" />
-            <input className="rounded-xl border border-fg/15 px-3 py-2 sm:col-span-2" placeholder="Email" />
-            <textarea className="min-h-32 rounded-xl border border-fg/15 px-3 py-2 sm:col-span-2" placeholder="Spune-ne ce produse te interesează" />
-            <button className="rounded-xl bg-primary px-4 py-2 text-white sm:col-span-2">Trimite solicitarea</button>
-          </form>
-        </article>
-
-        <article className="surface rounded-2xl p-6 lg:col-span-5">
-          <h2 className="text-xl">Program și adresă</h2>
-          <p className="mt-3 text-sm">Luni – Vineri: 08:00 – 18:00</p>
-          <p className="text-sm">Sâmbătă: 09:00 – 13:00</p>
-          <p className="mt-3 text-sm">Bulevardul Independenței 12, București</p>
-          <p className="mt-3 text-sm text-fg/70">Ridicare comenzi disponibilă cu confirmare telefonică în aceeași zi.</p>
-        </article>
-      </div>
-    </section>
+      <section className="rounded-xl border border-line bg-surface p-6 md:p-8">
+        <h2 className="text-xl font-semibold">Trimite-ne un mesaj</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Mesajul se deschide în aplicația ta de email, gata de trimis.</p>
+        <ContactForm />
+      </section>
+    </div>
   );
 }
-
