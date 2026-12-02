@@ -6,7 +6,7 @@ import { CatalogSection } from "@/components/CatalogSection";
 
 export const metadata: Metadata = {
   title: "Ghiduri și cataloage",
-  description: "Ghiduri practice despre codurile ISO, granulație și compatibilitatea FG/RA/HP, plus cataloagele PDF ale producătorilor.",
+  description: "Ghiduri practice despre codurile ISO, granulație și compatibilitatea FG/RA/HP, plus cataloagele PDF ACURATA pentru cabinet și laborator.",
   alternates: { canonical: "/ghiduri" },
 };
 

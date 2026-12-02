@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
-import { catalogStats, getBrands } from "@/lib/catalog";
+import { catalogStats } from "@/lib/catalog";
 import { COMPANY } from "@/lib/shop";
 
 export const metadata: Metadata = {
@@ -13,7 +13,6 @@ export const metadata: Metadata = {
 
 export default function DespreNoiPage() {
   const stats = catalogStats();
-  const brands = getBrands().map((b) => b.name);
 
   return (
     <div className="grid items-start gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
@@ -24,7 +23,7 @@ export default function DespreNoiPage() {
           de tehnică dentară cu instrumentar rotativ: freze diamantate și carbid, discuri, polipanți, perii și accesorii.
         </p>
         <p>
-          Catalogul are {stats.products.toLocaleString("ro-RO")} de produse de la {brands.slice(0, -1).join(", ")} și {brands.at(-1)}. Fiecare produs are codul
+          Catalogul are {stats.products.toLocaleString("ro-RO")} de produse ACURATA, în două cataloage: Cabinet și Laborator. Fiecare produs are codul
           ISO al producătorului, astfel încât găsești exact freza pe care o folosești deja, fără echivalențe aproximative.
         </p>
         <h2>Cum lucrăm</h2>

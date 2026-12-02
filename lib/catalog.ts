@@ -1,7 +1,6 @@
-// Server-side catalog queries (filters, facets, brands, variants).
+// Server-side catalog queries (lines, categories, variants).
 import { products } from "@/data/products";
-import { brandInfo } from "@/data/brands";
-import { PRODUCT_CATEGORIES, type Brand, type Product } from "@/lib/types";
+import { PRODUCT_CATEGORIES, PRODUCT_LINES, type Product, type ProductLine } from "@/lib/types";
 import { productMatchesQuery, scoreProductSearch } from "@/lib/search";
 import { displayName, formatMm, isKnown, shankLabel, slugify } from "@/lib/catalog-shared";
 
@@ -9,51 +8,86 @@ export { isKnown, shankLabel, slugify, formatMm, displayName, SHANK_LABELS } fro
 
 export const PAGE_SIZE = 24;
 
-export interface CatalogBrand extends Brand {
-  count: number;
-}
+// ─── Lines: ACURATA Cabinet and ACURATA Laborator ────────────────────────────
+export const LINE_INFO: Record<ProductLine, { title: string; blurb: string; picks: { sku: string; h: number }[] }> = {
+  Cabinet: {
+    title: "ACURATA Cabinet",
+    blurb: "Pentru cabinetul stomatologic: freze diamantate și carbid pentru turbină și contraunghi, freze chirurgicale, polipanți și perii de profilaxie.",
+    picks: [
+      { sku: "800 314 278 514 020", h: 1100 },
+      { sku: "500 204 001 071 023", h: 1100 },
+      { sku: "800 314 167 514 011", h: 1100 },
+      { sku: "806 313 249 524 012", h: 1100 },
+    ],
+  },
+  Laborator: {
+    title: "ACURATA Laborator",
+    blurb: "Pentru laboratorul de tehnică dentară: freze carbid și diamantate pentru piesa dreaptă, discuri, polipanți și mandrine.",
+    picks: [
+      { sku: "500 104 257 140 060", h: 2250 },
+      { sku: "806 104 173 524 025", h: 1900 },
+      { sku: "530 104 278 140 040", h: 2250 },
+      { sku: "500 104 277 140 040", h: 1900 },
+    ],
+  },
+};
 
-export function getBrands(): CatalogBrand[] {
-  const counts = new Map<string, number>();
-  for (const p of products) {
-    if (!isKnown(p.brand)) continue;
-    counts.set(p.brand, (counts.get(p.brand) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([name, count]) => {
-      const info = brandInfo.find((b) => b.name.toLowerCase() === name.toLowerCase());
-      return {
-        id: info?.id ?? slugify(name),
-        slug: info?.slug ?? slugify(name),
-        name,
-        origin: info?.origin ?? "",
-        short: info?.short ?? `Produse ${name} disponibile în catalog.`,
-        count,
-      };
-    })
-    .sort((a, b) => b.count - a.count);
-}
+export const lineSlug = (line: ProductLine) => slugify(line);
+export const lineHref = (line: ProductLine) => `/produse/${lineSlug(line)}`;
+export const lineBySlug = (slug: string) => PRODUCT_LINES.find((l) => lineSlug(l) === slug);
 
-export function getBrandBySlug(slug: string) {
-  return getBrands().find((b) => b.slug === slug);
-}
-
-export function getCategories() {
+export function getCategories(line?: ProductLine) {
+  const pool = line ? products.filter((p) => p.line === line) : products;
   return PRODUCT_CATEGORIES.map((name) => {
-    const list = products.filter((p) => p.category === name);
+    const list = pool.filter((p) => p.category === name);
     const sample = list.find((p) => p.image && p.isBestseller) ?? list.find((p) => p.image);
-    return { name, slug: slugify(name), count: list.length, image: sample?.image ?? "" };
+    return {
+      name,
+      slug: slugify(name),
+      count: new Set(list.map(familyKey)).size,
+      codes: list.length,
+      image: sample?.image ?? "",
+    };
   }).filter((c) => c.count > 0);
 }
+
+export function getLines() {
+  return PRODUCT_LINES.map((name) => {
+    const list = products.filter((p) => p.line === name);
+    const info = LINE_INFO[name];
+    const picks = info.picks
+      .map(({ sku, h }) => {
+        const p = list.find((x) => x.sku === sku && x.image);
+        return p ? { image: p.image, h } : null;
+      })
+      .filter((x): x is { image: string; h: number } => x !== null);
+    return {
+      name,
+      slug: lineSlug(name),
+      href: lineHref(name),
+      title: info.title,
+      blurb: info.blurb,
+      codes: list.length,
+      families: new Set(list.map(familyKey)).size,
+      categories: getCategories(name),
+      picks,
+    };
+  });
+}
+
+export type LineSummary = ReturnType<typeof getLines>[number];
 
 export function categoryBySlug(slug: string) {
   return PRODUCT_CATEGORIES.find((c) => slugify(c) === slug);
 }
 
-// ─── Listing filters ─────────────────────────────────────────────────────────
+// ─── Listing ─────────────────────────────────────────────────────────────────
 export interface ListingParams {
   q?: string;
+  /** "cabinet" | "laborator"; comes from the /produse/[linie] path, not the query string */
+  linie?: string;
   categorie?: string;
+  // Older links (home page decoder, search engines) can still narrow the list with these.
   brand?: string;
   compat?: string;
   material?: string;
@@ -76,17 +110,6 @@ export const FILTER_KEYS = [
   "pret",
 ] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
-
-export const FILTER_LABELS: Record<FilterKey, string> = {
-  categorie: "Categorie",
-  brand: "Producător",
-  compat: "Tijă",
-  material: "Material",
-  granulatie: "Granulație",
-  diametru: "Diametru",
-  aplicatie: "Aplicație",
-  pret: "Preț",
-};
 
 const diaKey = (d: number | null) => (d == null ? "" : d.toFixed(1));
 
@@ -111,7 +134,8 @@ function facetValue(p: Product, key: FilterKey): string[] {
   }
 }
 
-function matches(p: Product, params: ListingParams, skip?: FilterKey): boolean {
+function matches(p: Product, params: ListingParams, skip?: FilterKey | "linie"): boolean {
+  if (skip !== "linie" && params.linie && lineSlug(p.line) !== params.linie) return false;
   for (const key of FILTER_KEYS) {
     if (key === skip) continue;
     const want = params[key];
@@ -122,19 +146,15 @@ function matches(p: Product, params: ListingParams, skip?: FilterKey): boolean {
   return true;
 }
 
-export interface Facet {
-  key: FilterKey;
-  label: string;
-  options: { value: string; label: string; count: number }[];
-}
-
-function optionLabel(key: FilterKey, value: string): string {
+export function filterLabel(key: FilterKey, value: string): string {
   if (key === "categorie") return PRODUCT_CATEGORIES.find((c) => slugify(c) === value) ?? value;
   if (key === "compat") return shankLabel(value);
   if (key === "diametru") return `Ø ${value.replace(".", ",")} mm`;
   if (key === "pret") return value === "cu-pret" ? "Cu preț afișat" : "Preț la cerere";
   return value;
 }
+
+const familiesIn = (list: Product[]) => new Set(list.map(familyKey)).size;
 
 export function queryCatalog(params: ListingParams) {
   const q = (params.q ?? "").trim();
@@ -154,37 +174,28 @@ export function queryCatalog(params: ListingParams) {
     list = [...list].sort((a, b) => {
       const d = scoreProductSearch(b, q) - scoreProductSearch(a, q);
       if (d) return d;
-      if (!!b.image !== !!a.image) return b.image ? 1 : -1;
+      // Priced products with a photo first: those are the ones people can order right away.
+      const rank = (p: Product) => (p.priceLei != null ? 2 : 0) + (p.image ? 1 : 0);
+      const r = rank(b) - rank(a);
+      if (r) return r;
       return a.sku.localeCompare(b.sku, "ro", { numeric: true });
     });
   }
 
-  const facets: Facet[] = FILTER_KEYS.map((key) => {
-    // Count families, not individual codes, so the numbers match the cards shown.
-    const counts = new Map<string, Set<string>>();
-    for (const p of products) {
-      if (!matches(p, params, key)) continue;
-      const fk = familyKey(p);
-      for (const v of facetValue(p, key)) {
-        const set = counts.get(v) ?? new Set<string>();
-        set.add(fk);
-        counts.set(v, set);
-      }
-    }
-    let options = [...counts.entries()].map(([value, set]) => ({ value, label: optionLabel(key, value), count: set.size }));
-    if (key === "diametru") options.sort((a, b) => Number(a.value) - Number(b.value));
-    else if (key === "categorie")
-      options.sort(
-        (a, b) =>
-          PRODUCT_CATEGORIES.indexOf(a.label as never) - PRODUCT_CATEGORIES.indexOf(b.label as never),
-      );
-    else if (key === "granulatie") options.sort((a, b) => orderOf(GRIT_ORDER, a.value) - orderOf(GRIT_ORDER, b.value));
-    else options.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "ro"));
-    if (params[key] && !options.some((o) => o.value === params[key])) {
-      options = [{ value: params[key]!, label: optionLabel(key, params[key]!), count: 0 }, ...options];
-    }
-    return { key, label: FILTER_LABELS[key], options };
-  }).filter((f) => f.options.length > 1 || params[f.key]);
+  // Category chips: counted with every other choice applied, so the numbers match the cards.
+  const categories = PRODUCT_CATEGORIES.map((name) => {
+    const slug = slugify(name);
+    const count = familiesIn(products.filter((p) => matches(p, params, "categorie") && slugify(p.category) === slug));
+    return { value: slug, label: name, count };
+  }).filter((c) => c.count > 0 || c.value === params.categorie);
+  const categoriesTotal = familiesIn(products.filter((p) => matches(p, params, "categorie")));
+
+  // Line switch: how many products each line has for the current search.
+  const lines = PRODUCT_LINES.map((name) => ({
+    name,
+    slug: lineSlug(name),
+    count: familiesIn(products.filter((p) => p.line === name && matches(p, { ...params, categorie: undefined }, "linie"))),
+  }));
 
   // One card per family: the first (best ranked) matching variant represents it.
   const groups = new Map<string, Product[]>();
@@ -201,18 +212,20 @@ export function queryCatalog(params: ListingParams) {
   const page = Math.min(pages, Math.max(1, Number.parseInt(params.pagina ?? "1", 10) || 1));
   const items = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  return { items, total, productTotal: list.length, page, pages, facets };
+  return { items, total, productTotal: list.length, page, pages, categories, categoriesTotal, lines };
 }
 
 export function listingHref(params: ListingParams, patch: Partial<ListingParams>): string {
   const merged: ListingParams = { ...params, ...patch };
   if (!("pagina" in patch)) delete merged.pagina;
+  const { linie, ...rest } = merged;
   const sp = new URLSearchParams();
-  for (const [k, v] of Object.entries(merged)) {
+  for (const [k, v] of Object.entries(rest)) {
     if (v && !(k === "sort" && v === "relevanta") && !(k === "pagina" && v === "1")) sp.set(k, v);
   }
+  const base = linie ? `/produse/${linie}` : "/produse";
   const s = sp.toString();
-  return s ? `/produse?${s}` : "/produse";
+  return s ? `${base}?${s}` : base;
 }
 
 // ─── Product families ────────────────────────────────────────────────────────
@@ -391,7 +404,7 @@ export function getRelated(p: Product, limit = 4): Product[] {
     .map((x) => ({
       x,
       score:
-        (x.brand === p.brand ? 3 : 0) +
+        (x.line === p.line ? 3 : 0) +
         (x.shank === p.shank ? 2 : 0) +
         (x.shape === p.shape ? 2 : 0) +
         (x.image ? 1 : 0) +
@@ -416,9 +429,9 @@ export function getFeatured(limit = 8): Product[] {
   const take = (p: Product, varyCategory: boolean) => {
     const k = familyKey(p);
     if (!usable(p) || seenFamily.has(k) || out.length >= limit) return;
-    if (varyCategory && seenCat.has(p.category + p.brand)) return;
+    if (varyCategory && seenCat.has(p.category + p.line)) return;
     seenFamily.add(k);
-    seenCat.add(p.category + p.brand);
+    seenCat.add(p.category + p.line);
     out.push(p);
   };
   const best = products.filter((p) => p.isBestseller);
@@ -433,6 +446,6 @@ export const catalogStats = () => ({
   products: products.length,
   families: familyCount(),
   priced: products.filter((p) => p.priceLei != null).length,
-  brands: getBrands().length,
+  lines: PRODUCT_LINES.length,
   categories: getCategories().length,
 });

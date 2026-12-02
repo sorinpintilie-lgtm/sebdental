@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { articles } from "@/data/articles";
-import { getBrands, getCategories } from "@/lib/catalog";
+import { getLines } from "@/lib/catalog";
 import { products } from "@/data/products";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -19,12 +19,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
-    },
-    {
-      url: absoluteUrl("/branduri"),
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.7,
     },
     {
       url: absoluteUrl("/ghiduri"),
@@ -71,13 +65,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const brandRoutes: MetadataRoute.Sitemap = getBrands().map((brand) => ({
-    url: absoluteUrl(`/branduri/${brand.slug}`),
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.6,
-  }));
-
   const articleRoutes: MetadataRoute.Sitemap = articles.map((article) => ({
     url: absoluteUrl(`/ghiduri/${article.slug}`),
     lastModified: now,
@@ -85,12 +72,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  const categoryRoutes: MetadataRoute.Sitemap = getCategories().map((c) => ({
-    url: absoluteUrl(`/produse?categorie=${c.slug}`),
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
+  const lineRoutes: MetadataRoute.Sitemap = getLines().flatMap((line) => [
+    { url: absoluteUrl(line.href), lastModified: now, changeFrequency: "daily" as const, priority: 0.9 },
+    ...line.categories.map((c) => ({
+      url: absoluteUrl(`${line.href}?categorie=${c.slug}`),
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+  ]);
 
   const extraRoutes: MetadataRoute.Sitemap = ["/comanda-rapida", "/politica-cookies"].map((path) => ({
     url: absoluteUrl(path),
@@ -99,6 +89,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.4,
   }));
 
-  return [...staticRoutes, ...extraRoutes, ...categoryRoutes, ...productRoutes, ...brandRoutes, ...articleRoutes];
+  return [...staticRoutes, ...extraRoutes, ...lineRoutes, ...productRoutes, ...articleRoutes];
 }
 

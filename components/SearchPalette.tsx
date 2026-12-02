@@ -78,7 +78,7 @@ export function SearchPalette() {
         <DialogTitle className="sr-only">Căutare în catalog</DialogTitle>
         <Command shouldFilter={false} className="relative flex h-full flex-col bg-surface">
           <CommandInput
-            placeholder="Cod produs (ex. 806 314 001), nume, formă, brand..."
+            placeholder="Cod produs (ex. 806 314 001), nume, formă..."
             className="pr-12 sm:pr-0"
             value={q}
             onValueChange={setQ}

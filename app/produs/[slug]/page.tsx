@@ -10,7 +10,7 @@ import { AddToCartPanel, CompareToggle } from "@/components/product/ProductActio
 import { CopyCode } from "@/components/product/CopyCode";
 import { MobileBuyBar } from "@/components/product/MobileBuyBar";
 import { toSnapshot } from "@/lib/checkout";
-import { displayName, formatMm, getBrands, getFamily, getRelated, getVariantAxes, isKnown, shankLabel, slugify } from "@/lib/catalog";
+import { LINE_INFO, displayName, formatMm, getFamily, getRelated, getVariantAxes, isKnown, lineHref, shankLabel, slugify } from "@/lib/catalog";
 import { VariantPicker } from "@/components/product/VariantPicker";
 import { COMPANY, SHIPPING } from "@/lib/shop";
 import { absoluteUrl } from "@/lib/seo";
@@ -66,6 +66,7 @@ function buildSpecs(p: Product): [string, string][] {
     ["Cod produs", p.sku],
     ["Cod ISO", p.isoCode && p.isoCode.replace(/\s/g, "") !== p.sku.replace(/\s/g, "") ? p.isoCode : null],
     ["Producător", isKnown(p.brand) ? p.brand : null],
+    ["Catalog", LINE_INFO[p.line].title],
     ["Categorie", p.category ?? null],
     ["Tijă", p.shank ? shankLabel(p.shank) : null],
     ["Material", isKnown(p.material) ? p.material : null],
@@ -97,7 +98,8 @@ export default async function ProdusPage({ params }: { params: Promise<{ slug: s
   const variants = getFamily(product);
   const axes = getVariantAxes(product);
   const related = getRelated(product, 4);
-  const brand = getBrands().find((b) => b.name === product.brand);
+  const lineTitle = LINE_INFO[product.line].title;
+  const lineUrl = lineHref(product.line);
   const bullets = (product.bulletsShort ?? []).filter((b) => !/^cod produs|^compatibilitate/i.test(b));
 
   const stock =
@@ -133,7 +135,7 @@ export default async function ProdusPage({ params }: { params: Promise<{ slug: s
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Acasă", item: absoluteUrl("/") },
-      { "@type": "ListItem", position: 2, name: "Produse", item: absoluteUrl("/produse") },
+      { "@type": "ListItem", position: 2, name: lineTitle, item: absoluteUrl(lineUrl) },
       { "@type": "ListItem", position: 3, name: product.name, item: absoluteUrl(`/produs/${product.slug}`) },
     ],
   };
@@ -150,13 +152,13 @@ export default async function ProdusPage({ params }: { params: Promise<{ slug: s
             Acasă
           </Link>
           <ChevronRight className="size-3.5" />
-          <Link href="/produse" className="hover:text-fg">
-            Produse
+          <Link href={lineUrl} className="hover:text-fg">
+            {lineTitle}
           </Link>
           {product.category && (
             <>
               <ChevronRight className="size-3.5" />
-              <Link href={`/produse?categorie=${slugify(product.category)}`} className="hover:text-fg">
+              <Link href={`${lineUrl}?categorie=${slugify(product.category)}`} className="hover:text-fg">
                 {product.category}
               </Link>
             </>
@@ -176,13 +178,9 @@ export default async function ProdusPage({ params }: { params: Promise<{ slug: s
           </div>
 
           <div>
-            {brand ? (
-              <Link href={`/branduri/${brand.slug}`} className="text-sm font-medium text-primary hover:underline">
-                {brand.name}
-              </Link>
-            ) : (
-              <span className="text-sm text-muted-foreground">{product.category}</span>
-            )}
+            <Link href={lineUrl} className="text-sm font-medium text-primary hover:underline">
+              {lineTitle}
+            </Link>
             <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">{snap.name}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               <CopyCode code={product.sku} />

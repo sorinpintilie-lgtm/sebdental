@@ -1,26 +1,24 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { products } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
-import { ProductImage } from "@/components/product/ProductImage";
+import { LineCard } from "@/components/catalog/LineCard";
 import { InstrumentTray } from "@/components/home/InstrumentTray";
 import { IsoDecoder, type ShankDemo } from "@/components/home/IsoDecoder";
 import { Button } from "@/components/ui/button";
-import { catalogStats, familyKey, getBrands, getCategories, getFeatured } from "@/lib/catalog";
+import { catalogStats, familyKey, getFeatured, getLines } from "@/lib/catalog";
 import { SHIPPING } from "@/lib/shop";
 import { absoluteUrl } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Freze dentare pentru cabinet și laborator",
+  title: "Freze dentare ACURATA pentru cabinet și laborator",
   description:
-    "Freze diamantate și carbid, discuri, polipanți și accesorii. Căutare după cod ISO, filtre după tijă FG/RA/HP, granulație și diametru.",
+    "Freze ACURATA diamantate și carbid, discuri, polipanți și accesorii, în două cataloage simple: Cabinet și Laborator. Căutare după cod ISO.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Freze dentare pentru cabinet și laborator",
-    description: "Catalog de instrumentar rotativ dentar cu căutare după cod ISO.",
+    title: "Freze dentare ACURATA pentru cabinet și laborator",
+    description: "Freze ACURATA pentru cabinet și laborator, cu căutare după cod ISO.",
     url: absoluteUrl("/"),
   },
 };
@@ -45,8 +43,7 @@ const familiesWhere = (fn: (p: (typeof products)[number]) => boolean) =>
 
 export default function HomePage() {
   const stats = catalogStats();
-  const categories = getCategories();
-  const brands = getBrands();
+  const lines = getLines();
   const featured = getFeatured(8);
   const exampleCodes = products.filter((p) => p.priceLei != null).slice(0, 4).map((p) => p.sku);
   const roundedCodes = Math.floor(stats.products / 100) * 100;
@@ -61,11 +58,6 @@ export default function HomePage() {
     { name: "Carbid", code: "500", count: familiesWhere((p) => p.material === "Carbid"), href: "/produse?material=Carbid" },
   ];
   const exampleSlug = products.find((p) => p.sku === EXAMPLE_CODE)?.slug ?? null;
-
-  // Bento: first category is a 2x2 feature tile on desktop (4 columns). A closing
-  // "all products" tile fills whatever columns are left so the grid never has holes.
-  const rest = categories.slice(1);
-  const desktopFill = (4 - ((4 + rest.length) % 4)) % 4;
 
   const websiteJsonLd = {
     "@context": "https://schema.org",
@@ -91,7 +83,7 @@ export default function HomePage() {
             Freze dentare, găsite <span className="text-primary">după cod</span>.
           </h1>
           <p className="mt-5 max-w-md text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
-            Peste {roundedCodes.toLocaleString("ro-RO")} de coduri ISO pentru cabinet și laborator, cu filtre după tijă, granulație și diametru.
+            Peste {roundedCodes.toLocaleString("ro-RO")} de coduri ACURATA, în două cataloage: cabinet și laborator.
           </p>
 
           <form action="/produse" className="relative mt-7 sm:mt-9" role="search">
@@ -135,7 +127,7 @@ export default function HomePage() {
         {[
           [stats.products.toLocaleString("ro-RO"), "coduri în catalog"],
           [stats.families.toLocaleString("ro-RO"), "produse, grupate pe variante"],
-          [String(stats.brands), "producători"],
+          [String(stats.lines), "cataloage: cabinet și laborator"],
           [`${SHIPPING.freeFromLei} lei`, "prag pentru livrare gratuită"],
         ].map(([n, l]) => (
           <div key={l} className="border-t border-line pt-4">
@@ -145,76 +137,20 @@ export default function HomePage() {
         ))}
       </section>
 
-      {/* Categories bento */}
-      {categories.length > 0 && (
-        <section>
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Cumpără pe categorii</h2>
-            <Link href="/produse" className="hidden text-sm font-medium text-primary hover:underline sm:inline">
-              Toate produsele
-            </Link>
-          </div>
-          <div className="mt-8 grid auto-rows-[minmax(150px,auto)] grid-cols-2 gap-3 lg:grid-cols-4">
-            <Link
-              href={`/produse?categorie=${categories[0].slug}`}
-              className="group relative col-span-2 row-span-2 flex min-h-[320px] flex-col justify-end overflow-hidden rounded-xl border border-line p-6 text-white"
-            >
-              <Image
-                src="/dental-tools-medical-equipment-2026-01-07-01-00-49-utc.jpg"
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 640px, 100vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-              <div className="relative">
-                <p className="text-2xl font-semibold md:text-3xl">{categories[0].name}</p>
-                <p className="mt-1 text-sm text-white/80">{categories[0].count} produse</p>
-              </div>
-            </Link>
-            {rest.map((c, i) => (
-              <Link
-                key={c.slug}
-                href={`/produse?categorie=${c.slug}`}
-                className={cn(
-                  "group flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-fg/25",
-                  i === rest.length - 1 && rest.length % 2 === 1 && "col-span-2 lg:col-span-1",
-                )}
-              >
-                {c.image ? (
-                  <ProductImage src={c.image} alt="" sizes="300px" className="h-28 border-b border-line" />
-                ) : (
-                  <div className="flex h-28 items-end border-b border-line bg-accent-soft p-4">
-                    <span className="text-4xl font-semibold tracking-tight text-accent-ink/70 tabular-nums">{c.count}</span>
-                  </div>
-                )}
-                <div className="flex items-end justify-between gap-2 p-4">
-                  <div>
-                    <p className="font-medium leading-snug">{c.name}</p>
-                    <p className="mt-0.5 text-sm text-muted-foreground">{c.count} produse</p>
-                  </div>
-                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
-                </div>
-              </Link>
-            ))}
-            {desktopFill > 0 && (
-              <Link
-                href="/produse"
-                className={cn(
-                  "hidden flex-col justify-between rounded-xl bg-primary p-5 text-primary-foreground transition-opacity hover:opacity-95 lg:flex",
-                  desktopFill === 2 && "lg:col-span-2",
-                  desktopFill === 3 && "lg:col-span-3",
-                )}
-              >
-                <p className="text-lg font-semibold">Tot catalogul</p>
-                <p className="flex items-center gap-1.5 text-sm opacity-90">
-                  {stats.products} produse <ArrowRight className="size-4" />
-                </p>
-              </Link>
-            )}
-          </div>
-        </section>
-      )}
+      {/* The two catalogs */}
+      <section>
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Alege catalogul</h2>
+          <Link href="/produse" className="hidden text-sm font-medium text-primary hover:underline sm:inline">
+            Toate produsele
+          </Link>
+        </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-2 md:gap-6">
+          {lines.map((l) => (
+            <LineCard key={l.slug} line={l} headingLevel="h3" />
+          ))}
+        </div>
+      </section>
 
       {/* ISO code decoder */}
       <section className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
@@ -269,27 +205,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Brands */}
-      {brands.length > 0 && (
-        <section>
-          <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Producători</h2>
-          <ul className="mt-8 grid grid-cols-2 border-l border-t border-line sm:grid-cols-3 lg:grid-cols-4">
-            {brands.map((b) => (
-              <li key={b.slug} className="border-b border-r border-line">
-                <Link href={`/branduri/${b.slug}`} className="group flex h-full flex-col justify-between gap-6 p-5 transition-colors hover:bg-surface">
-                  <span className="text-lg font-semibold tracking-tight">{b.name}</span>
-                  <span className="flex items-center justify-between text-sm text-muted-foreground">
-                    <span>
-                      {b.count} produse{b.origin ? `, ${b.origin}` : ""}
-                    </span>
-                    <ArrowUpRight className="size-4 group-hover:text-primary" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   );
 }

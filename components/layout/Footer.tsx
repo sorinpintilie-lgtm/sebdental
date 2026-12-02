@@ -5,8 +5,8 @@ import { COMPANY } from "@/lib/shop";
 import { isNetopiaConfigured } from "@/lib/netopia";
 
 const shop = [
-  { href: "/produse", label: "Toate produsele" },
-  { href: "/branduri", label: "Branduri" },
+  { href: "/produse/cabinet", label: "ACURATA Cabinet" },
+  { href: "/produse/laborator", label: "ACURATA Laborator" },
   { href: "/comanda-rapida", label: "Comandă rapidă după cod" },
   { href: "/ghiduri", label: "Ghiduri și cataloage PDF" },
   { href: "/listele-mele", label: "Favorite" },
@@ -37,7 +37,7 @@ export function Footer() {
         <div className="max-w-sm">
           <Image src="/Sdental.png" alt="SebDental" width={907} height={320} className="h-9 w-auto" />
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Freze, discuri, polipanți și accesorii pentru cabinete stomatologice și laboratoare de tehnică dentară.
+            Freze ACURATA, discuri, polipanți și accesorii pentru cabinete stomatologice și laboratoare de tehnică dentară.
           </p>
           <address className="mt-5 space-y-1 text-xs not-italic leading-relaxed text-muted-foreground">
             <p className="font-medium text-fg">{COMPANY.legalName}</p>

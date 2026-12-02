@@ -28,6 +28,10 @@ export const PRODUCT_CATEGORIES = [
 
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
+/** The store sells two ACURATA lines only. Every product belongs to exactly one. */
+export const PRODUCT_LINES = ["Cabinet", "Laborator"] as const;
+export type ProductLine = (typeof PRODUCT_LINES)[number];
+
 export interface Brand {
   id: string;
   slug: string;
@@ -51,6 +55,8 @@ export interface Product {
   shank: ShankType;
   material: MaterialType;
   category: ProductCategory;
+  /** ACURATA Cabinet or ACURATA Laborator. */
+  line: ProductLine;
   application: string[];
   grit: string;
   shape: string;

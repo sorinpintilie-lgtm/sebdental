@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 const OPTIONS = [
   ["relevanta", "Relevanță"],
@@ -11,12 +11,13 @@ const OPTIONS = [
 
 export function SortSelect() {
   const router = useRouter();
+  const pathname = usePathname();
   const params = useSearchParams();
   const value = params.get("sort") ?? "relevanta";
 
   return (
     <label className="flex w-full items-center gap-2 text-sm">
-      <span className="hidden text-muted-foreground sm:inline">Sortare</span>
+      <span className="sr-only">Sortare</span>
       <select
         className="field h-11 w-full min-w-0 lg:h-10 lg:w-auto lg:min-w-40 lg:text-sm"
         value={value}
@@ -25,7 +26,7 @@ export function SortSelect() {
           if (e.target.value === "relevanta") sp.delete("sort");
           else sp.set("sort", e.target.value);
           sp.delete("pagina");
-          router.push(`/produse${sp.size ? `?${sp}` : ""}`);
+          router.push(`${pathname}${sp.size ? `?${sp}` : ""}`);
         }}
       >
         {OPTIONS.map(([v, l]) => (

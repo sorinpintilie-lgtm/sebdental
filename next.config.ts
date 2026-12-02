@@ -4,6 +4,13 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // Only ACURATA is sold now, so the brand pages are gone.
+  async redirects() {
+    return [
+      { source: "/branduri", destination: "/produse", permanent: false },
+      { source: "/branduri/:slug", destination: "/produse", permanent: false },
+    ];
+  },
   images: {
     remotePatterns: [
       {

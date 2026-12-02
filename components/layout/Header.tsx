@@ -13,8 +13,8 @@ import { cartCount, useCartStore } from "@/stores/useCartStore";
 import { useWishlistStore } from "@/stores/useWishlistStore";
 
 const links = [
-  { href: "/produse", label: "Produse" },
-  { href: "/branduri", label: "Branduri" },
+  { href: "/produse/cabinet", label: "Cabinet", long: "ACURATA Cabinet" },
+  { href: "/produse/laborator", label: "Laborator", long: "ACURATA Laborator" },
   { href: "/comanda-rapida", label: "Comandă rapidă" },
   { href: "/ghiduri", label: "Ghiduri" },
   { href: "/contact", label: "Contact" },
@@ -82,7 +82,7 @@ export function Header() {
                       isActive(l.href) && "bg-accent-soft font-medium text-accent-ink",
                     )}
                   >
-                    {l.label}
+                    {"long" in l ? l.long : l.label}
                   </Link>
                 ))}
               </nav>
