@@ -7,7 +7,18 @@ import { cn } from "@/lib/utils";
 const tallest = (line: LineSummary) => Math.max(...line.picks.map((p) => p.h));
 
 /** Big entry card for ACURATA Cabinet / ACURATA Laborator: real instruments, name, top categories. */
-export function LineCard({ line, className, headingLevel = "h2" }: { line: LineSummary; className?: string; headingLevel?: "h2" | "h3" }) {
+export function LineCard({
+  line,
+  className,
+  headingLevel = "h2",
+  hero = false,
+}: {
+  line: LineSummary;
+  className?: string;
+  headingLevel?: "h2" | "h3";
+  /** Bigger version used as the home page hero. */
+  hero?: boolean;
+}) {
   const Heading = headingLevel;
   const topCategories = [...line.categories].sort((a, b) => b.count - a.count).slice(0, 4);
 
@@ -20,7 +31,7 @@ export function LineCard({ line, className, headingLevel = "h2" }: { line: LineS
     >
       <div
         aria-hidden
-        className="relative h-44 overflow-hidden bg-[linear-gradient(180deg,#f2faf6_0%,#ddf1e6_100%)] sm:h-52"
+        className={cn("relative h-44 overflow-hidden bg-[linear-gradient(180deg,#f2faf6_0%,#ddf1e6_100%)] sm:h-52", hero && "sm:h-56 lg:h-64")}
       >
         <div className="absolute inset-0 bg-[radial-gradient(120%_70%_at_20%_0%,rgba(255,255,255,0.95),transparent_60%)]" />
         <ul className="relative flex h-full items-end justify-center -space-x-3 px-6 pb-6 pt-5">
@@ -42,7 +53,7 @@ export function LineCard({ line, className, headingLevel = "h2" }: { line: LineS
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <Heading className="text-2xl font-semibold tracking-tight">
+        <Heading className={cn("text-2xl font-semibold tracking-tight", hero && "md:text-3xl")}>
           <Link href={line.href} className="after:absolute after:inset-0 hover:text-primary">
             {line.title}
           </Link>

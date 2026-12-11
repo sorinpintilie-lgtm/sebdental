@@ -4,7 +4,6 @@ import { ArrowRight, Search } from "lucide-react";
 import { products } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
 import { LineCard } from "@/components/catalog/LineCard";
-import { InstrumentTray } from "@/components/home/InstrumentTray";
 import { IsoDecoder, type ShankDemo } from "@/components/home/IsoDecoder";
 import { Button } from "@/components/ui/button";
 import { catalogStats, familyKey, getFeatured, getLines } from "@/lib/catalog";
@@ -22,8 +21,6 @@ export const metadata: Metadata = {
     url: absoluteUrl("/"),
   },
 };
-
-const TRY_CODES = ["806 314 001", "500 104", "Goldy"];
 
 const SHANK_DEMO: Omit<ShankDemo, "count" | "image">[] = [
   { code: "FG", group: "314", name: "Turbină", detail: "Tijă de 1,6 mm", h: 1100 },
@@ -46,7 +43,6 @@ export default function HomePage() {
   const lines = getLines();
   const featured = getFeatured(8);
   const exampleCodes = products.filter((p) => p.priceLei != null).slice(0, 4).map((p) => p.sku);
-  const roundedCodes = Math.floor(stats.products / 100) * 100;
 
   const shanks: ShankDemo[] = SHANK_DEMO.map((s) => ({
     ...s,
@@ -76,17 +72,19 @@ export default function HomePage() {
     <div className="space-y-20 md:space-y-32">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
 
-      {/* Hero */}
-      <section className="grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
-        <div className="max-w-xl">
-          <h1 className="text-[2.5rem] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]">
-            Freze dentare, găsite <span className="text-primary">după cod</span>.
-          </h1>
-          <p className="mt-5 max-w-md text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
-            Peste {roundedCodes.toLocaleString("ro-RO")} de coduri ACURATA, în două cataloage: cabinet și laborator.
-          </p>
+      {/* Hero: the two catalogs are the first thing people see */}
+      <section>
+        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-12">
+          <div className="max-w-2xl">
+            <h1 className="text-[2.25rem] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl lg:text-[3.5rem]">
+              Freze ACURATA pentru <span className="text-primary">cabinet</span> și <span className="text-primary">laborator</span>.
+            </h1>
+            <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
+              Alege catalogul în care lucrezi sau caută direct după cod.
+            </p>
+          </div>
 
-          <form action="/produse" className="relative mt-7 sm:mt-9" role="search">
+          <form action="/produse" className="relative w-full lg:w-[420px]" role="search">
             <label htmlFor="hero-q" className="sr-only">
               Caută după cod sau nume
             </label>
@@ -97,33 +95,24 @@ export default function HomePage() {
               type="search"
               enterKeyHint="search"
               autoComplete="off"
-              placeholder="Cod sau nume, ex. 806 314 001"
+              placeholder="Caută după cod sau nume"
               className="field h-14 rounded-xl pl-12 pr-28 text-base shadow-[var(--shadow-card)] md:text-base"
             />
             <Button type="submit" className="absolute right-1.5 top-1/2 h-11 -translate-y-1/2 px-5">
               Caută
             </Button>
           </form>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Încearcă:</span>
-            {TRY_CODES.map((c) => (
-              <Link
-                key={c}
-                href={`/produse?q=${encodeURIComponent(c)}`}
-                className="code rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] transition-colors hover:border-primary hover:text-primary"
-              >
-                {c}
-              </Link>
-            ))}
-          </div>
         </div>
 
-        <InstrumentTray className="-mx-1 sm:mx-0" />
+        <div className="mt-8 grid gap-4 md:grid-cols-2 md:gap-6 lg:mt-10">
+          {lines.map((l) => (
+            <LineCard key={l.slug} line={l} hero />
+          ))}
+        </div>
       </section>
 
       {/* Facts */}
-      <section aria-label="Catalogul în cifre" className="-mt-4 grid grid-cols-2 gap-x-4 gap-y-8 md:-mt-12 md:grid-cols-4">
+      <section aria-label="Catalogul în cifre" className="-mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:-mt-16 md:grid-cols-4">
         {[
           [stats.products.toLocaleString("ro-RO"), "coduri în catalog"],
           [stats.families.toLocaleString("ro-RO"), "produse, grupate pe variante"],
@@ -135,21 +124,6 @@ export default function HomePage() {
             <p className="mt-1.5 text-sm text-muted-foreground">{l}</p>
           </div>
         ))}
-      </section>
-
-      {/* The two catalogs */}
-      <section>
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Alege catalogul</h2>
-          <Link href="/produse" className="hidden text-sm font-medium text-primary hover:underline sm:inline">
-            Toate produsele
-          </Link>
-        </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-2 md:gap-6">
-          {lines.map((l) => (
-            <LineCard key={l.slug} line={l} headingLevel="h3" />
-          ))}
-        </div>
       </section>
 
       {/* ISO code decoder */}
