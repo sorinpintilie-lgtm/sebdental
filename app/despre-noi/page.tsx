@@ -4,12 +4,13 @@ import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import { catalogStats } from "@/lib/catalog";
 import { COMPANY } from "@/lib/shop";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Despre noi",
-  description: `${COMPANY.brand} livrează freze, discuri și polipanți pentru cabinete stomatologice și laboratoare de tehnică dentară din toată țara.`,
-  alternates: { canonical: "/despre-noi" },
-};
+export const metadata: Metadata = pageMetadata(
+  "Despre noi",
+  `${COMPANY.brand} livrează freze, discuri și polipanți pentru cabinete stomatologice și laboratoare de tehnică dentară din toată țara.`,
+  "/despre-noi",
+);
 
 export default function DespreNoiPage() {
   const stats = catalogStats();

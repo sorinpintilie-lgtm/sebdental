@@ -8,18 +8,18 @@ import { IsoDecoder, type ShankDemo } from "@/components/home/IsoDecoder";
 import { Button } from "@/components/ui/button";
 import { catalogStats, familyKey, getFeatured, getLines } from "@/lib/catalog";
 import { SHIPPING } from "@/lib/shop";
-import { absoluteUrl } from "@/lib/seo";
+import { openGraph } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Freze dentare ACURATA pentru cabinet și laborator",
   description:
     "Freze ACURATA diamantate și carbid, discuri, polipanți și accesorii, în două cataloage simple: Cabinet și Laborator. Căutare după cod ISO.",
   alternates: { canonical: "/" },
-  openGraph: {
+  openGraph: openGraph({
     title: "Freze dentare ACURATA pentru cabinet și laborator",
     description: "Freze ACURATA pentru cabinet și laborator, cu căutare după cod ISO.",
-    url: absoluteUrl("/"),
-  },
+    url: "/",
+  }),
 };
 
 const SHANK_DEMO: Omit<ShankDemo, "count" | "image">[] = [
@@ -55,22 +55,8 @@ export default function HomePage() {
   ];
   const exampleSlug = products.find((p) => p.sku === EXAMPLE_CODE)?.slug ?? null;
 
-  const websiteJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "SebDental",
-    url: absoluteUrl("/"),
-    inLanguage: "ro-RO",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${absoluteUrl("/produse")}?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
-  };
-
   return (
     <div className="space-y-20 md:space-y-32">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
 
       {/* Hero: the two catalogs are the first thing people see */}
       <section>

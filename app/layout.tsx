@@ -8,7 +8,9 @@ import { SearchPalette } from "@/components/SearchPalette";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CompareBar } from "@/components/CompareBar";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
-import { absoluteUrl, DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, DEFAULT_OG_IMAGE, DEFAULT_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { absoluteUrl, DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, DEFAULT_OG_IMAGE, DEFAULT_TITLE, ORGANIZATION_ID, SITE_NAME, SITE_URL, WEBSITE_ID } from "@/lib/seo";
+import { COMPANY } from "@/lib/shop";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin", "latin-ext"] });
@@ -32,7 +34,8 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   keywords: DEFAULT_KEYWORDS,
   icons: { icon: "/favicon.png" },
-  alternates: { canonical: "/" },
+  // Search Console: set GOOGLE_SITE_VERIFICATION in Netlify to the code Google gives for the HTML-tag method.
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
   robots: {
     index: true,
     follow: true,
@@ -55,10 +58,75 @@ export const metadata: Metadata = {
   },
 };
 
+// Who sells on this site and how returns work: shown once, referenced by every product offer.
+const siteJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "OnlineStore",
+    "@id": ORGANIZATION_ID,
+    name: SITE_NAME,
+    legalName: COMPANY.legalName,
+    url: SITE_URL,
+    logo: absoluteUrl("/Sdental.png"),
+    image: absoluteUrl(DEFAULT_OG_IMAGE),
+    description: DEFAULT_DESCRIPTION,
+    email: COMPANY.email,
+    telephone: "+40737523888",
+    vatID: COMPANY.cui,
+    taxID: COMPANY.cui,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Str. Liviu Rebreanu, nr. 51, camera 1",
+      addressLocality: "Dumbrăvița",
+      addressRegion: "Timiș",
+      addressCountry: "RO",
+    },
+    areaServed: { "@type": "Country", name: "România" },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: "+40737523888",
+      email: COMPANY.email,
+      areaServed: "RO",
+      availableLanguage: ["ro"],
+      hoursAvailable: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: "08:00",
+        closes: "18:00",
+      },
+    },
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "RO",
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 14,
+      returnMethod: "https://schema.org/ReturnByMail",
+      returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+      merchantReturnLink: absoluteUrl("/politica-de-retur"),
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": WEBSITE_ID,
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: "ro-RO",
+    publisher: { "@id": ORGANIZATION_ID },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${absoluteUrl("/produse")}?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  },
+];
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ro" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="min-h-dvh antialiased">
+        <JsonLd data={siteJsonLd} />
         <TooltipProvider>
           <a
             href="#continut"

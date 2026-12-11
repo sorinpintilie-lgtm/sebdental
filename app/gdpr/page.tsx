@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "GDPR",
-  description: "Informații privind prelucrarea datelor personale în platforma SebDental.",
-  alternates: {
-    canonical: "/gdpr",
-  },
-};
+export const metadata: Metadata = pageMetadata(
+  "GDPR",
+  "Cum prelucrează SEBDENTAL STORE S.R.L. datele personale ale clienților magazinului online SebDental.",
+  "/gdpr",
+);
 
 export default function GdprPage() {
   return (

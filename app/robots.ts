@@ -7,11 +7,27 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/checkout", "/cont", "/listele-mele", "/plata", "/api"],
+        disallow: [
+          // Private pages: cart, account, payment, API.
+          "/checkout",
+          "/cont",
+          "/listele-mele",
+          "/plata",
+          "/api/",
+          // Internal search results and re-sorted or filtered copies of listing pages:
+          // endless combinations with no content of their own. Pages (?pagina=) stay crawlable.
+          "/*?*q=",
+          "/*?*sort=",
+          "/*?*compat=",
+          "/*?*material=",
+          "/*?*granulatie=",
+          "/*?*diametru=",
+          "/*?*aplicatie=",
+          "/*?*pret=",
+          "/*?*brand=",
+        ],
       },
     ],
-    sitemap: [`${SITE_URL}/sitemap.xml`],
-    host: SITE_URL,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }
-

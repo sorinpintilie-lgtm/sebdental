@@ -64,7 +64,7 @@ export function LineCard({
           {topCategories.map((c) => (
             <li key={c.slug}>
               <Link
-                href={`${line.href}?categorie=${c.slug}`}
+                href={`${line.href}/${c.slug}`}
                 className="inline-flex rounded-full border border-line bg-bg px-3 py-1.5 text-sm transition-colors hover:border-primary hover:text-primary"
               >
                 {c.name}

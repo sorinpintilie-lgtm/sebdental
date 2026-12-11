@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { COMPANY } from "@/lib/shop";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `Contactează ${COMPANY.brand} pentru oferte, comenzi și informații despre instrumentarul dentar. Telefon ${COMPANY.phone}.`,
-  alternates: { canonical: "/contact" },
-};
+export const metadata: Metadata = pageMetadata(
+  "Contact",
+  `Contactează ${COMPANY.brand} pentru oferte, comenzi și informații despre instrumentarul dentar. Telefon ${COMPANY.phone}.`,
+  "/contact",
+);
 
 export default function ContactPage() {
   const rows = [

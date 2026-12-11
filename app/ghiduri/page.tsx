@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { articles } from "@/data/articles";
 import { CatalogSection } from "@/components/CatalogSection";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Ghiduri și cataloage",
-  description: "Ghiduri practice despre codurile ISO, granulație și compatibilitatea FG/RA/HP, plus cataloagele PDF ACURATA pentru cabinet și laborator.",
-  alternates: { canonical: "/ghiduri" },
-};
+export const metadata: Metadata = pageMetadata(
+  "Ghiduri și cataloage",
+  "Ghiduri practice despre codurile ISO, granulație și compatibilitatea FG/RA/HP, plus cataloagele PDF ACURATA pentru cabinet și laborator.",
+  "/ghiduri",
+);
 
 export default function GhiduriPage() {
   return (

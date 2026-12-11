@@ -3,7 +3,9 @@ import { Search } from "lucide-react";
 import { CatalogListing, readListingParams } from "@/components/catalog/CatalogListing";
 import { LineCard } from "@/components/catalog/LineCard";
 import { Button } from "@/components/ui/button";
-import { FILTER_KEYS, categoryBySlug, getLines, type ListingParams } from "@/lib/catalog";
+import { FILTER_KEYS, getLines, type ListingParams } from "@/lib/catalog";
+import { listingMetadata, listingSeo } from "@/lib/listing-seo";
+import { openGraph } from "@/lib/seo";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -17,14 +19,14 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
       title: "Produse ACURATA pentru cabinet și laborator",
       description: "Două cataloage ACURATA: Cabinet (freze pentru turbină și contraunghi, chirurgie, profilaxie) și Laborator (freze pentru piesa dreaptă, discuri, polipanți).",
       alternates: { canonical: "/produse" },
+      openGraph: openGraph({
+        title: "Produse ACURATA pentru cabinet și laborator",
+        description: "Două cataloage ACURATA: Cabinet și Laborator.",
+        url: "/produse",
+      }),
     };
   }
-  const cat = p.categorie ? categoryBySlug(p.categorie) : undefined;
-  return {
-    title: p.q ? `Rezultate pentru „${p.q}”` : cat ?? "Produse ACURATA",
-    alternates: { canonical: "/produse" },
-    robots: { index: false, follow: true },
-  };
+  return listingMetadata(listingSeo(p));
 }
 
 export default async function ProdusePage({ searchParams }: { searchParams: SP }) {

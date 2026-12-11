@@ -43,7 +43,7 @@ export function ProductCard({ product, item, priority }: { product: Product; ite
       <Link href={href} className="block" tabIndex={-1} aria-hidden>
         <ProductImage
           src={product.image}
-          alt=""
+          alt={`${title} ACURATA ${product.sku}`}
           priority={priority}
           sizes="(min-width: 1280px) 280px, (min-width: 768px) 30vw, 50vw"
           className="aspect-[4/3] border-b border-line"

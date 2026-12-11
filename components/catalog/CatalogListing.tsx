@@ -1,25 +1,29 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronLeft, ChevronRight, Search, SearchX, X } from "lucide-react";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { SortSelect } from "@/components/catalog/SortSelect";
 import { Button } from "@/components/ui/button";
 import {
   FILTER_KEYS,
   LINE_INFO,
-  categoryBySlug,
+  PAGE_SIZE,
+  displayName,
   filterLabel,
   lineBySlug,
   listingHref,
   queryCatalog,
   type ListingParams,
 } from "@/lib/catalog";
+import { listingSeo } from "@/lib/listing-seo";
+import { absoluteUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 type Raw = Record<string, string | string[] | undefined>;
 
-/** Reads the query string; the line comes from the path and is passed separately. */
-export function readListingParams(raw: Raw, linie?: string): ListingParams {
+/** Reads the query string; line and category come from the path when there is one. */
+export function readListingParams(raw: Raw, linie?: string, categorie?: string): ListingParams {
   const get = (k: string) => {
     const v = raw[k];
     const s = Array.isArray(v) ? v[0] : v;
@@ -28,7 +32,7 @@ export function readListingParams(raw: Raw, linie?: string): ListingParams {
   return {
     q: get("q"),
     linie,
-    categorie: get("categorie"),
+    categorie: categorie ?? get("categorie"),
     brand: get("brand"),
     compat: get("compat"),
     material: get("material"),
@@ -84,23 +88,67 @@ const chip = (on: boolean) =>
 export function CatalogListing({ params }: { params: ListingParams }) {
   const line = params.linie ? lineBySlug(params.linie) : undefined;
   const { items, total, productTotal, page, pages, categories, categoriesTotal, lines } = queryCatalog(params);
-  const cat = params.categorie ? categoryBySlug(params.categorie) : undefined;
+  const seo = listingSeo(params);
 
   // Filters that no longer have their own control (old links): shown only when set.
   const extra = FILTER_KEYS.filter((k) => k !== "categorie" && params[k]).map((k) => ({ key: k, label: filterLabel(k, params[k]!) }));
 
-  const heading = params.q ? <>Rezultate pentru „{params.q}”</> : line ? LINE_INFO[line].title : cat ?? "Produse ACURATA";
+  const jsonLd = seo.indexable
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: seo.breadcrumbs.map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b.name, item: absoluteUrl(b.href) })),
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: seo.title,
+          description: seo.description,
+          url: absoluteUrl(seo.canonical),
+          inLanguage: "ro-RO",
+          isPartOf: { "@id": absoluteUrl("/#website") },
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: total,
+            itemListElement: items.map((it, i) => ({
+              "@type": "ListItem",
+              position: (page - 1) * PAGE_SIZE + i + 1,
+              url: absoluteUrl(`/produs/${it.product.slug}`),
+              name: displayName(it.product.name, it.product.sku),
+            })),
+          },
+        },
+      ]
+    : null;
 
   return (
     <div>
+      {jsonLd && <JsonLd data={jsonLd} />}
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{heading}</h1>
+        {line && (
+          <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+            {seo.breadcrumbs.slice(1).map((b, i, arr) => (
+              <span key={b.href} className="inline-flex items-center gap-1">
+                {i > 0 && <ChevronRight className="size-3.5" />}
+                {i === arr.length - 1 ? (
+                  <span aria-current="page">{b.name}</span>
+                ) : (
+                  <Link href={b.href} className="hover:text-fg">
+                    {b.name}
+                  </Link>
+                )}
+              </span>
+            ))}
+          </nav>
+        )}
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{seo.h1}</h1>
         <p className="mt-2 text-muted-foreground">
-          {line && cat && !params.q ? `${cat}, ` : ""}
           {total === 1 ? "1 produs" : `${total.toLocaleString("ro-RO")} produse`}
           {productTotal > total && `, ${productTotal.toLocaleString("ro-RO")} coduri`}
           {pages > 1 && `, pagina ${page} din ${pages}`}
         </p>
+        {seo.intro && <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-fg/80">{seo.intro}</p>}
       </header>
 
       {/* Cabinet / Laborator */}
@@ -131,8 +179,12 @@ export function CatalogListing({ params }: { params: ListingParams }) {
 
       {/* Search + sort */}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <form action={listingHref({ linie: params.linie }, {})} className="relative flex min-w-0 flex-1 gap-2" role="search">
-          {params.categorie && <input type="hidden" name="categorie" value={params.categorie} />}
+        <form
+          action={listingHref({ linie: params.linie, categorie: params.linie ? params.categorie : undefined }, {})}
+          className="relative flex min-w-0 flex-1 gap-2"
+          role="search"
+        >
+          {params.categorie && !params.linie && <input type="hidden" name="categorie" value={params.categorie} />}
           {extra.map((f) => (
             <input key={f.key} type="hidden" name={f.key} value={params[f.key]} />
           ))}

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Politica de retur",
-  description: "Condițiile de retur pentru produsele comandate din platforma SebDental.",
-  alternates: {
-    canonical: "/politica-de-retur",
-  },
-};
+export const metadata: Metadata = pageMetadata(
+  "Politica de retur",
+  "Retur în 14 zile pentru produsele comandate de pe SebDental: condiții, excepții, costuri și pașii de urmat.",
+  "/politica-de-retur",
+);
 
 export default function ReturPage() {
   return (

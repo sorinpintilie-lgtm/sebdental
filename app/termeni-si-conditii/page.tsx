@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { SHIPPING } from "@/lib/shop";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Termeni și condiții",
-  description: "Termeni și condiții pentru utilizarea platformei și procesarea comenzilor SebDental.",
-  alternates: {
-    canonical: "/termeni-si-conditii",
-  },
-};
+export const metadata: Metadata = pageMetadata(
+  "Termeni și condiții",
+  "Termenii și condițiile magazinului online SebDental: comenzi, prețuri, plată, livrare și garanție pentru instrumentarul ACURATA.",
+  "/termeni-si-conditii",
+);
 
 export default function TermeniPage() {
   return (

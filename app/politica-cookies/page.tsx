@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Politica de cookies",
-  description: "Informații privind utilizarea cookie-urilor pe platforma SebDental.",
-  alternates: {
-    canonical: "/politica-cookies",
-  },
-};
+export const metadata: Metadata = pageMetadata(
+  "Politica de cookies",
+  "Ce cookie-uri folosește magazinul online SebDental și cum le poți controla.",
+  "/politica-cookies",
+);
 
 export default function CookiesPage() {
   return (

@@ -2,93 +2,40 @@ import type { MetadataRoute } from "next";
 import { articles } from "@/data/articles";
 import { getLines } from "@/lib/catalog";
 import { products } from "@/data/products";
-import { absoluteUrl } from "@/lib/seo";
+import { SITE_UPDATED, absoluteUrl } from "@/lib/seo";
 
+type Entry = MetadataRoute.Sitemap[number];
+
+/** Every indexable page: home, both catalogs, every category, every product (with its photo), guides, info pages. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  const lastModified = new Date(SITE_UPDATED);
+  const page = (path: string, changeFrequency: Entry["changeFrequency"], priority: number, images?: string[]): Entry => ({
+    url: absoluteUrl(path),
+    lastModified,
+    changeFrequency,
+    priority,
+    ...(images?.length ? { images } : {}),
+  });
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: absoluteUrl("/"),
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: absoluteUrl("/produse"),
-      lastModified: now,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: absoluteUrl("/ghiduri"),
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: absoluteUrl("/contact"),
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: absoluteUrl("/despre-noi"),
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: absoluteUrl("/termeni-si-conditii"),
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: absoluteUrl("/gdpr"),
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: absoluteUrl("/politica-de-retur"),
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
+  const core = [
+    page("/", "weekly", 1),
+    page("/produse", "weekly", 0.9),
+    page("/comanda-rapida", "monthly", 0.5),
+    page("/ghiduri", "monthly", 0.6),
+    page("/contact", "yearly", 0.5),
+    page("/despre-noi", "yearly", 0.5),
   ];
 
-  const productRoutes: MetadataRoute.Sitemap = products.map((product) => ({
-    url: absoluteUrl(`/produs/${product.slug}`),
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
-
-  const articleRoutes: MetadataRoute.Sitemap = articles.map((article) => ({
-    url: absoluteUrl(`/ghiduri/${article.slug}`),
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.6,
-  }));
-
-  const lineRoutes: MetadataRoute.Sitemap = getLines().flatMap((line) => [
-    { url: absoluteUrl(line.href), lastModified: now, changeFrequency: "daily" as const, priority: 0.9 },
-    ...line.categories.map((c) => ({
-      url: absoluteUrl(`${line.href}?categorie=${c.slug}`),
-      lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    })),
+  const catalog = getLines().flatMap((line) => [
+    page(line.href, "weekly", 0.9),
+    ...line.categories.map((c) => page(`${line.href}/${c.slug}`, "weekly", 0.8)),
   ]);
 
-  const extraRoutes: MetadataRoute.Sitemap = ["/comanda-rapida", "/politica-cookies"].map((path) => ({
-    url: absoluteUrl(path),
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.4,
-  }));
+  const productPages = products.map((p) => page(`/produs/${p.slug}`, "weekly", 0.7, p.image ? [absoluteUrl(p.image)] : undefined));
 
-  return [...staticRoutes, ...extraRoutes, ...lineRoutes, ...productRoutes, ...articleRoutes];
+  const guides = articles.map((a) => page(`/ghiduri/${a.slug}`, "monthly", 0.6));
+
+  const legal = ["/termeni-si-conditii", "/politica-de-retur", "/gdpr", "/politica-cookies"].map((path) => page(path, "yearly", 0.2));
+
+  return [...core, ...catalog, ...productPages, ...guides, ...legal];
 }
-

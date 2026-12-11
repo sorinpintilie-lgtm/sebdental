@@ -215,18 +215,26 @@ export function queryCatalog(params: ListingParams) {
   return { items, total, productTotal: list.length, page, pages, categories, categoriesTotal, lines };
 }
 
+/**
+ * URL for a listing. Inside a line the category is part of the path
+ * (/produse/cabinet/freze-diamantate), so every category page is a clean, indexable URL;
+ * search, sort and page stay in the query string.
+ */
 export function listingHref(params: ListingParams, patch: Partial<ListingParams>): string {
   const merged: ListingParams = { ...params, ...patch };
   if (!("pagina" in patch)) delete merged.pagina;
-  const { linie, ...rest } = merged;
+  const { linie, categorie, ...rest } = merged;
   const sp = new URLSearchParams();
+  if (categorie && !linie) sp.set("categorie", categorie);
   for (const [k, v] of Object.entries(rest)) {
     if (v && !(k === "sort" && v === "relevanta") && !(k === "pagina" && v === "1")) sp.set(k, v);
   }
-  const base = linie ? `/produse/${linie}` : "/produse";
+  const base = linie ? (categorie ? `/produse/${linie}/${categorie}` : `/produse/${linie}`) : "/produse";
   const s = sp.toString();
   return s ? `${base}?${s}` : base;
 }
+
+export const categoryHref = (line: ProductLine, categorySlug: string) => `${lineHref(line)}/${categorySlug}`;
 
 // ─── Product families ────────────────────────────────────────────────────────
 const SHANK_ORDER = ["FG", "RA", "HP", "UM", "CAD/CAM", "Accesoriu"];

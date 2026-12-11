@@ -9,11 +9,12 @@ import { Price } from "@/components/product/Price";
 import { AddToCartPanel, CompareToggle } from "@/components/product/ProductActions";
 import { CopyCode } from "@/components/product/CopyCode";
 import { MobileBuyBar } from "@/components/product/MobileBuyBar";
+import { JsonLd } from "@/components/JsonLd";
 import { toSnapshot } from "@/lib/checkout";
-import { LINE_INFO, displayName, formatMm, getFamily, getRelated, getVariantAxes, isKnown, lineHref, shankLabel, slugify } from "@/lib/catalog";
+import { LINE_INFO, displayName, familyKey, formatMm, getFamily, getRelated, getVariantAxes, isKnown, lineHref, shankLabel, slugify } from "@/lib/catalog";
 import { VariantPicker } from "@/components/product/VariantPicker";
-import { COMPANY, SHIPPING } from "@/lib/shop";
-import { absoluteUrl } from "@/lib/seo";
+import { SHIPPING, formatLei } from "@/lib/shop";
+import { ORGANIZATION_ID, absoluteUrl, openGraph } from "@/lib/seo";
 import { isNetopiaConfigured } from "@/lib/netopia";
 import type { Product } from "@/lib/types";
 
@@ -23,34 +24,74 @@ export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
 }
 
-function describe(p: Product): string {
-  const bits = [
-    displayName(p.name, p.sku),
-    `cod ${p.sku}`,
-    isKnown(p.material) ? p.material.toLowerCase() : null,
-    p.shank ? `tijă ${p.shank}` : null,
-    isKnown(p.grit) ? `granulație ${p.grit.toLowerCase()}` : null,
+/** Short variant label that tells codes of one family apart, e.g. "FG, Ø 0,8 mm, granulație medie". */
+function variantSummary(p: Product): string {
+  return [
+    p.shank && p.shank !== "Accesoriu" ? p.shank : null,
     p.diameterMm != null ? `Ø ${formatMm(p.diameterMm)}` : null,
-  ].filter(Boolean);
-  return `${bits.join(", ")}. ${p.priceLei != null ? "Comandă online cu plata cu cardul." : "Cere ofertă de preț."}`;
+    isKnown(p.grit) ? `granulație ${p.grit.toLowerCase()}` : null,
+    p.lengthLabel ? `lungime ${p.lengthLabel}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+function pageTitle(p: Product): string {
+  const v = variantSummary(p);
+  return `${displayName(p.name, p.sku)}${v ? ` – ${v}` : ""} – ACURATA ${p.sku}`;
+}
+
+function describe(p: Product): string {
+  const v = variantSummary(p);
+  const price =
+    p.priceLei != null ? `${formatLei(p.priceLei)} cu TVA, livrare în toată România.` : "Preț la cerere, trimite-ne codul pentru ofertă.";
+  return `${displayName(p.name, p.sku)} ACURATA, cod ${p.sku}${v ? `: ${v}` : ""}. Din catalogul ${LINE_INFO[p.line].title}. ${price}`;
+}
+
+const SHANK_USE: Record<string, string> = {
+  FG: "Are tijă FG (Ø 1,6 mm) și se folosește în turbină.",
+  RA: "Are tijă RA (Ø 2,35 mm, cu canelură) și se folosește în contraunghi.",
+  HP: "Are tijă HP (Ø 2,35 mm) și se folosește în piesa dreaptă (micromotor).",
+  UM: "Nu are tijă proprie și se montează pe mandrin.",
+  "CAD/CAM": "Se folosește în mașinile de frezat CAD/CAM.",
+};
+
+/** A readable paragraph built from the product's own data, so every code has its own description. */
+function productText(p: Product, familySize: number): string {
+  const name = displayName(p.name, p.sku);
+  const out: string[] = [`${name} ACURATA, cod ${p.sku}, din catalogul ${LINE_INFO[p.line].title}, categoria ${p.category.toLowerCase()}.`];
+  if (SHANK_USE[p.shank]) out.push(SHANK_USE[p.shank]);
+  // Mandrels and adapters have a type, not a working-part shape.
+  const shape = isKnown(p.shape) && !/^(mandrin|adaptor|standard|marcator)/i.test(p.shape) ? p.shape : null;
+  const active = [shape ? `forma de ${shape}` : null, p.diameterMm != null ? `diametrul de ${formatMm(p.diameterMm)}` : null].filter(Boolean);
+  if (active.length) out.push(`Partea activă${isKnown(p.material) ? ` (${p.material.toLowerCase()})` : ""} are ${active.join(" și ")}.`);
+  if (isKnown(p.grit)) out.push(`Granulația este ${p.grit.toLowerCase()}${isKnown(p.colorCode) ? `, marcată cu inel ${p.colorCode.toLowerCase().replace(" / ", " sau ")}` : ""}.`);
+  if (p.recommendedRpm) out.push(`Turație recomandată: ${p.recommendedRpm.replace(/\s*rpm\s*$/i, "")} rpm.`);
+  if (familySize > 1) out.push(`Același instrument există în ${familySize} variante (alte tije, diametre sau granulații), listate mai jos.`);
+  out.push(
+    p.priceLei != null
+      ? `Costă ${formatLei(p.priceLei)} cu TVA, per bucată; livrarea este gratuită pentru comenzile de peste ${SHIPPING.freeFromLei} lei.`
+      : "Prețul se oferă la cerere: trimite-ne codul și cantitatea și revenim cu o ofertă.",
+  );
+  return out.join(" ");
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = getProductBySlug(slug);
   if (!p) return { title: "Produs indisponibil", robots: { index: false, follow: false } };
-  const title = `${displayName(p.name, p.sku)} ${p.sku}`;
+  const title = pageTitle(p);
+  const url = `/produs/${p.slug}`;
   return {
     title,
     description: describe(p),
-    alternates: { canonical: `/produs/${p.slug}` },
-    openGraph: {
-      type: "website",
+    alternates: { canonical: url },
+    openGraph: openGraph({
       title,
       description: describe(p),
-      url: absoluteUrl(`/produs/${p.slug}`),
-      images: p.image ? [{ url: absoluteUrl(p.image), alt: p.name }] : undefined,
-    },
+      url,
+      images: p.image ? [{ url: absoluteUrl(p.image), alt: `${displayName(p.name, p.sku)} ACURATA ${p.sku}` }] : undefined,
+    }),
   };
 }
 
@@ -105,30 +146,50 @@ export default async function ProdusPage({ params }: { params: Promise<{ slug: s
   const stock =
     product.stockStatus === "in_stock" ? "În stoc" : product.stockStatus === "low_stock" ? "Stoc limitat" : "La comandă";
 
-  const productJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: displayName(product.name, product.sku),
-    sku: product.sku,
-    mpn: product.isoCode || product.sku,
-    category: product.category,
-    image: product.image ? [absoluteUrl(product.image)] : undefined,
-    description: describe(product),
-    brand: isKnown(product.brand) ? { "@type": "Brand", name: product.brand } : undefined,
-    offers:
-      product.priceLei != null
-        ? {
+  const url = absoluteUrl(`/produs/${product.slug}`);
+  const categoryUrl = `${lineUrl}/${slugify(product.category)}`;
+  const imageAlt = `${displayName(product.name, product.sku)} ACURATA ${product.sku}`;
+  const summary = variantSummary(product);
+
+  // Google only accepts Product markup with a price, so codes with "preț la cerere" get breadcrumbs only.
+  const productJsonLd =
+    product.priceLei != null
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          "@id": `${url}#product`,
+          url,
+          name: `${displayName(product.name, product.sku)}${summary ? `, ${summary}` : ""}`,
+          sku: product.sku,
+          mpn: product.isoCode || product.sku,
+          category: `${lineTitle} > ${product.category}`,
+          image: product.image ? [absoluteUrl(product.image)] : undefined,
+          description: productText(product, variants.length),
+          brand: { "@type": "Brand", name: "ACURATA" },
+          manufacturer: { "@type": "Organization", name: "acurata GmbH & Co. KGaA" },
+          material: isKnown(product.material) ? product.material : undefined,
+          color: isKnown(product.colorCode) ? product.colorCode : undefined,
+          inProductGroupWithID: variants.length > 1 ? familyKey(product) : undefined,
+          offers: {
             "@type": "Offer",
-            url: absoluteUrl(`/produs/${product.slug}`),
+            url,
             priceCurrency: "RON",
             price: product.priceLei,
-            availability:
-              product.stockStatus === "in_stock" ? "https://schema.org/InStock" : "https://schema.org/BackOrder",
+            availability: product.stockStatus === "backorder" ? "https://schema.org/BackOrder" : "https://schema.org/InStock",
             itemCondition: "https://schema.org/NewCondition",
-            seller: { "@type": "Organization", name: COMPANY.legalName },
-          }
-        : undefined,
-  };
+            seller: { "@id": ORGANIZATION_ID },
+            shippingDetails: {
+              "@type": "OfferShippingDetails",
+              shippingRate: {
+                "@type": "MonetaryAmount",
+                value: product.priceLei >= SHIPPING.freeFromLei ? 0 : SHIPPING.feeLei,
+                currency: "RON",
+              },
+              shippingDestination: { "@type": "DefinedRegion", addressCountry: "RO" },
+            },
+          },
+        }
+      : null;
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -136,14 +197,14 @@ export default async function ProdusPage({ params }: { params: Promise<{ slug: s
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Acasă", item: absoluteUrl("/") },
       { "@type": "ListItem", position: 2, name: lineTitle, item: absoluteUrl(lineUrl) },
-      { "@type": "ListItem", position: 3, name: product.name, item: absoluteUrl(`/produs/${product.slug}`) },
+      { "@type": "ListItem", position: 3, name: product.category, item: absoluteUrl(categoryUrl) },
+      { "@type": "ListItem", position: 4, name: `${displayName(product.name, product.sku)} ${product.sku}`, item: url },
     ],
   };
 
   return (
     <div className="space-y-16">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <JsonLd data={productJsonLd ? [productJsonLd, breadcrumbJsonLd] : breadcrumbJsonLd} />
       <MobileBuyBar product={snap} />
 
       <div>
@@ -158,7 +219,7 @@ export default async function ProdusPage({ params }: { params: Promise<{ slug: s
           {product.category && (
             <>
               <ChevronRight className="size-3.5" />
-              <Link href={`${lineUrl}?categorie=${slugify(product.category)}`} className="hover:text-fg">
+              <Link href={categoryUrl} className="hover:text-fg">
                 {product.category}
               </Link>
             </>
@@ -169,7 +230,7 @@ export default async function ProdusPage({ params }: { params: Promise<{ slug: s
           <div className="lg:sticky lg:top-24 lg:self-start">
             <ProductImage
               src={product.image}
-              alt={product.name}
+              alt={imageAlt}
               priority
               inset="lg"
               sizes="(min-width: 1024px) 620px, 100vw"
@@ -181,7 +242,10 @@ export default async function ProdusPage({ params }: { params: Promise<{ slug: s
             <Link href={lineUrl} className="text-sm font-medium text-primary hover:underline">
               {lineTitle}
             </Link>
-            <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">{snap.name}</h1>
+            <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
+              {snap.name}
+              {summary && <span className="mt-1.5 block text-lg font-normal tracking-normal text-muted-foreground md:text-xl">{summary}</span>}
+            </h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               <CopyCode code={product.sku} />
               <span className="inline-flex items-center gap-1.5">
@@ -224,6 +288,9 @@ export default async function ProdusPage({ params }: { params: Promise<{ slug: s
                 </Link>
               </li>
             </ul>
+
+            <h2 className="mt-10 text-lg font-semibold">Descriere</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-fg/85">{productText(product, variants.length)}</p>
 
             <h2 className="mt-10 text-lg font-semibold">Specificații</h2>
             <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4">
